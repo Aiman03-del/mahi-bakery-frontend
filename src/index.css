@@ -1,2 +1,22 @@
 @import "tailwindcss";
 @plugin "daisyui";
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+
+  /* Warm Cream Editorial palette (homepage / login / register) */
+  --color-cream: #fbf2df;
+  --color-cream-deep: #f3ddba;
+  --color-cream-card: #fffaf0;
+  --color-cream-line: #ecd9b8;
+  --color-cocoa: #3a2413;
+  --color-cocoa-soft: #6d5138;
+  --color-bakery: #8a4b16;
+  --color-bakery-dark: #74400f;
+  --color-caramel: #b4651f;
+}
+
+body {
+  font-family: var(--font-sans);
+}

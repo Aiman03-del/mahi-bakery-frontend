@@ -3,8 +3,14 @@ import { Link, useNavigate } from "react-router-dom";
 import useAuth from "../../hooks/useAuth";
 import { getAuth, createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
 import app from "../../../Firebase/Firebase.config";
-import { HiOutlineMail, HiOutlineLockClosed, HiEye, HiEyeOff, HiOutlineUserCircle, HiOutlinePhotograph } from "react-icons/hi";
-import { Toaster, toast } from "react-hot-toast";
+import { HiEye, HiEyeOff } from "react-icons/hi";
+import { toast } from "react-hot-toast";
+import AuthShell from "../../Components/AuthShell";
+import logo from "../../assets/logo.png";
+
+const labelClass = "block text-[13px] font-bold text-cocoa mb-1.5";
+const fieldClass =
+  "w-full bg-white border border-[#ddd2c4] rounded-xl px-4 py-2.5 text-[15px] text-cocoa placeholder:text-cocoa-soft/70 focus:outline-none focus:border-caramel focus:ring-2 focus:ring-caramel/25 transition";
 
 const Register = () => {
   const { saveUserToDB } = useAuth() || {};
@@ -22,7 +28,7 @@ const Register = () => {
   const handleRegister = async (e) => {
     e.preventDefault();
     if (password !== confirmPassword) {
-      toast.error("পাসওয়ার্ড এবং কনফার্ম পাসওয়ার্ড মিলছে না!");
+      toast.error("Password and confirm password do not match.");
       return;
     }
     setLoading(true);
@@ -38,115 +44,134 @@ const Register = () => {
         });
       }
       setLoading(false);
-      toast.success("রেজিস্ট্রেশন সফল হয়েছে!");
+      toast.success("Account created successfully!");
       setTimeout(() => navigate("/"), 800);
     } catch {
-      toast.error("রেজিস্ট্রেশন ব্যর্থ! ইমেইলটি হয়তো আগে ব্যবহার হয়েছে।");
+      toast.error("Registration failed. This email may already be in use.");
       setLoading(false);
     }
   };
 
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-accent/10 to-secondary/10 px-2">
-      <Toaster position="top-center" />
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-accent/20 p-8 relative">
-        <div className="flex flex-col items-center mb-6">
-          <span className="bg-accent/10 rounded-full p-3 mb-2">
-            <HiOutlineUserCircle className="text-accent text-4xl" />
-          </span>
-          <h2 className="text-2xl font-bold text-secondary mb-1">রেজিস্ট্রেশন করুন</h2>
-          <p className="text-gray-500 text-sm">নতুন একাউন্ট তৈরি করুন</p>
-        </div>
-        <form onSubmit={handleRegister} className="space-y-4">
-          <div className="relative">
-            <HiOutlineUserCircle className="absolute left-3 top-1/2 -translate-y-1/2 text-accent text-lg" />
-            <input
-              type="text"
-              className="w-full border border-gray-300 rounded-lg pl-10 pr-3 py-2 focus:outline-none focus:border-accent transition placeholder:text-secondary placeholder:font-medium"
-              placeholder="নাম"
-              value={displayName}
-              onChange={e => setDisplayName(e.target.value)}
-              required
-            />
-          </div>
-          <div className="relative">
-            <HiOutlinePhotograph className="absolute left-3 top-1/2 -translate-y-1/2 text-accent text-lg" />
-            <input
-              type="text"
-              className="w-full border border-gray-300 rounded-lg pl-10 pr-3 py-2 focus:outline-none focus:border-accent transition placeholder:text-secondary placeholder:font-medium"
-              placeholder="প্রোফাইল ছবি (URL)"
-              value={photoURL}
-              onChange={e => setPhotoURL(e.target.value)}
-            />
-          </div>
-          <div className="relative">
-            <HiOutlineMail className="absolute left-3 top-1/2 -translate-y-1/2 text-accent text-lg" />
-            <input
-              type="email"
-              className="w-full border border-gray-300 rounded-lg pl-10 pr-3 py-2 focus:outline-none focus:border-accent transition placeholder:text-secondary placeholder:font-medium"
-              placeholder="ইমেইল"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              required
-              autoComplete="username"
-            />
-          </div>
-          <div className="relative">
-            <HiOutlineLockClosed className="absolute left-3 top-1/2 -translate-y-1/2 text-accent text-lg" />
-            <input
-              type={showPassword ? "text" : "password"}
-              className="w-full border border-gray-300 rounded-lg pl-10 pr-10 py-2 focus:outline-none focus:border-accent transition placeholder:text-secondary placeholder:font-medium"
-              placeholder="পাসওয়ার্ড"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              required
-              autoComplete="new-password"
-            />
-            <button
-              type="button"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 focus:outline-none"
-              onClick={() => setShowPassword((v) => !v)}
-              tabIndex={-1}
-            >
-              {showPassword ? <HiEyeOff /> : <HiEye />}
-            </button>
-          </div>
-          <div className="relative">
-            <HiOutlineLockClosed className="absolute left-3 top-1/2 -translate-y-1/2 text-accent text-lg" />
-            <input
-              type={showConfirm ? "text" : "password"}
-              className="w-full border border-gray-300 rounded-lg pl-10 pr-10 py-2 focus:outline-none focus:border-accent transition placeholder:text-secondary placeholder:font-medium"
-              placeholder="কনফার্ম পাসওয়ার্ড"
-              value={confirmPassword}
-              onChange={e => setConfirmPassword(e.target.value)}
-              required
-              autoComplete="new-password"
-            />
-            <button
-              type="button"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 focus:outline-none"
-              onClick={() => setShowConfirm((v) => !v)}
-              tabIndex={-1}
-            >
-              {showConfirm ? <HiEyeOff /> : <HiEye />}
-            </button>
-          </div>
-          <button
-            type="submit"
-            className="w-full bg-accent text-white py-2 rounded-lg font-semibold hover:bg-secondary transition disabled:opacity-60"
-            disabled={loading}
-          >
-            রেজিস্ট্রেশন করুন
-          </button>
-        </form>
-        <p className="mt-6 text-center text-sm text-gray-600">
-          একাউন্ট আছে?{" "}
-          <Link to="/login" className="text-accent font-semibold hover:underline">
-            লগ ইন করুন
-          </Link>
-        </p>
+  const passwordField = (id, label, value, setValue, show, setShow, placeholder) => (
+    <div>
+      <label htmlFor={id} className={labelClass}>
+        {label}
+      </label>
+      <div className="relative">
+        <input
+          id={id}
+          type={show ? "text" : "password"}
+          className={`${fieldClass} pr-11`}
+          placeholder={placeholder}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          required
+          autoComplete="new-password"
+        />
+        <button
+          type="button"
+          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-cocoa-soft focus:outline-none cursor-pointer"
+          onClick={() => setShow((v) => !v)}
+          tabIndex={-1}
+          aria-label={show ? "Hide password" : "Show password"}
+        >
+          {show ? <HiEyeOff /> : <HiEye />}
+        </button>
       </div>
     </div>
+  );
+
+  return (
+    <AuthShell>
+      <Link to="/" className="flex items-center gap-3 mb-4">
+        <img src={logo} alt="Mahi Bakery logo" className="h-9 w-auto object-contain" />
+        <span className="font-extrabold text-lg tracking-tight">Mahi Bakery</span>
+      </Link>
+      <h2 className="font-display font-semibold text-[30px] leading-tight">
+        Create your account
+      </h2>
+      <p className="mt-1.5 mb-5 text-[15px] text-cocoa-soft">
+        Register once, then log in to open the dashboard.
+      </p>
+
+      <form onSubmit={handleRegister} className="flex flex-col gap-3.5">
+        <div>
+          <label htmlFor="register-name" className={labelClass}>
+            Full name
+          </label>
+          <input
+            id="register-name"
+            type="text"
+            className={fieldClass}
+            placeholder="Your name"
+            value={displayName}
+            onChange={(e) => setDisplayName(e.target.value)}
+            required
+            autoComplete="name"
+          />
+        </div>
+        <div>
+          <label htmlFor="register-photo" className={labelClass}>
+            Profile photo URL <span className="font-semibold text-cocoa-soft">(optional)</span>
+          </label>
+          <input
+            id="register-photo"
+            type="text"
+            className={fieldClass}
+            placeholder="https://example.com/photo.jpg"
+            value={photoURL}
+            onChange={(e) => setPhotoURL(e.target.value)}
+          />
+        </div>
+        <div>
+          <label htmlFor="register-email" className={labelClass}>
+            Email address
+          </label>
+          <input
+            id="register-email"
+            type="email"
+            className={fieldClass}
+            placeholder="you@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            autoComplete="username"
+          />
+        </div>
+        {passwordField(
+          "register-password",
+          "Password",
+          password,
+          setPassword,
+          showPassword,
+          setShowPassword,
+          "Create a password"
+        )}
+        {passwordField(
+          "register-confirm",
+          "Confirm password",
+          confirmPassword,
+          setConfirmPassword,
+          showConfirm,
+          setShowConfirm,
+          "Repeat your password"
+        )}
+        <button
+          type="submit"
+          className="w-full bg-bakery text-[#fff7ea] font-bold text-[15px] py-3 rounded-xl hover:bg-bakery-dark transition cursor-pointer disabled:opacity-60 mt-1"
+          disabled={loading}
+        >
+          Create account
+        </button>
+      </form>
+
+      <p className="mt-4 text-center text-sm text-cocoa-soft">
+        Already have an account?{" "}
+        <Link to="/login" className="font-extrabold text-caramel hover:underline">
+          Log in
+        </Link>
+      </p>
+    </AuthShell>
   );
 };
 
