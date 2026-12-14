@@ -20,3 +20,111 @@
 body {
   font-family: var(--font-sans);
 }
+
+/* ===== Dashboard — Option 3: Soft Sand + Dark Brown Sidebar =====
+   Scoped to .dashboard-shell so homepage/login/register are untouched. */
+.dashboard-shell {
+  --color-primary: #f1dfbc;
+  --color-secondary: #3a2413;
+  --color-accent: #b4651f;
+  --dash-bg: #efe6d8;
+  --dash-side: #3a2413;
+  --dash-card: #fffaf0;
+  --dash-ink: #3a2413;
+  --dash-muted: #967c63;
+  --dash-line: #e3d3b8;
+  --dash-rowline: #efe2c9;
+  --dash-brown: #8a4b16;
+  --dash-caramel: #b4651f;
+  --dash-chip: #f1dfbc;
+  --dash-shadow: 0 14px 32px rgba(90, 60, 25, 0.13);
+  background: var(--dash-bg);
+  color: var(--dash-ink);
+  font-family: "Inter", "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
+}
+.dashboard-shell main { background: var(--dash-bg); }
+.dashboard-shell h1 {
+  font-family: "Fraunces", "Noto Serif Bengali", Georgia, serif;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+}
+.dashboard-shell h2 { color: var(--dash-ink); }
+.dashboard-shell .bg-white { background-color: var(--dash-card); }
+.dashboard-shell .shadow,
+.dashboard-shell .shadow-lg,
+.dashboard-shell .shadow-xl { box-shadow: var(--dash-shadow); }
+.dashboard-shell .rounded-lg { border-radius: 18px; }
+.dashboard-shell .rounded-xl { border-radius: 22px; }
+.dashboard-shell .border-gray-100,
+.dashboard-shell .border-gray-200,
+.dashboard-shell .border-gray-300 { border-color: var(--dash-line); }
+.dashboard-shell .text-gray-400,
+.dashboard-shell .text-gray-500,
+.dashboard-shell .text-gray-600 { color: var(--dash-muted); }
+
+/* Tables: soft row lines instead of heavy grids */
+.dashboard-shell table { font-variant-numeric: tabular-nums; }
+.dashboard-shell th {
+  color: var(--dash-muted);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  border-color: var(--dash-rowline);
+  border-width: 0 0 1px;
+  background: transparent;
+}
+.dashboard-shell td {
+  border-color: var(--dash-rowline);
+  border-width: 0 0 1px;
+}
+.dashboard-shell tbody tr:hover td { background: rgba(241, 223, 188, 0.35); }
+
+/* Inputs & selects */
+.dashboard-shell input,
+.dashboard-shell select,
+.dashboard-shell textarea {
+  background-color: #fffdf7;
+  border: 1px solid var(--dash-line);
+  border-radius: 12px;
+  color: var(--dash-ink);
+}
+.dashboard-shell input:focus,
+.dashboard-shell select:focus,
+.dashboard-shell textarea:focus {
+  outline: none;
+  border-color: var(--dash-caramel);
+  box-shadow: 0 0 0 3px rgba(180, 101, 31, 0.18);
+}
+.dashboard-shell input[type="checkbox"],
+.dashboard-shell input[type="radio"] { accent-color: var(--dash-caramel); }
+
+/* Buttons keep their labels; only the finish changes */
+.dashboard-shell button { transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease; }
+.dashboard-shell .btn {
+  border-radius: 999px;
+  border: 1px solid var(--dash-line);
+  background: var(--dash-card);
+  color: var(--dash-ink);
+  box-shadow: 0 6px 16px rgba(90, 60, 25, 0.1);
+}
+.dashboard-shell .btn-primary,
+.dashboard-shell .btn-accent {
+  background: var(--dash-caramel);
+  border-color: var(--dash-caramel);
+  color: #fff7ea;
+}
+.dashboard-shell .modal-box {
+  background: var(--dash-card);
+  border: 1px solid var(--dash-line);
+  border-radius: 22px;
+  box-shadow: var(--dash-shadow);
+  color: var(--dash-ink);
+}
+.dashboard-shell .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+.dashboard-shell .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(200, 168, 126, 0.45);
+  border-radius: 999px;
+}
+@media (max-width: 767px) {
+  .dashboard-shell main { padding-top: 64px; }
+  .dashboard-shell table { font-size: 12.5px; }
+}

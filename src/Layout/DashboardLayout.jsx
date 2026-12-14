@@ -29,10 +29,10 @@ const   DashboardLayout = () => {
   }, [user?.email]);
 
   return (
-    <div className="bg-primary min-h-screen flex flex-row">
+    <div className="dashboard-shell min-h-screen flex flex-row">
       {/* Sidebar Toggle Button for mobile */}
       <button
-        className="md:hidden fixed top-4 left-4 z-40 bg-white/75 text-secondary rounded p-2 shadow"
+        className="md:hidden fixed top-3.5 left-4 z-40 w-10 h-10 grid place-items-center bg-[#fffaf0] text-[#8a4b16] rounded-xl border border-[#e3d3b8] shadow-[0_10px_24px_rgba(90,60,25,0.16)]"
         onClick={() => setSidebarOpen(true)}
         aria-label="Open sidebar"
       >
@@ -59,8 +59,8 @@ const   DashboardLayout = () => {
       <div
         className={`
           fixed top-0 left-0 z-40
-          h-screen w-80
-          bg-white
+          h-screen w-[264px]
+          bg-[#3a2413]
           transition-transform duration-200
           ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
           md:translate-x-0
@@ -70,11 +70,11 @@ const   DashboardLayout = () => {
         style={{ maxWidth: "100vw" }}
       >
         {/* Close button for mobile */}
-        <div className="md:hidden flex justify-end p-2">
+        <div className="md:hidden absolute top-2 right-2 z-10 flex justify-end p-2">
           <button
             onClick={() => setSidebarOpen(false)}
             aria-label="Close sidebar"
-            className="text-gray-700"
+            className="text-[#d9c39c]"
           >
             <svg
               width="24"
@@ -91,9 +91,9 @@ const   DashboardLayout = () => {
       </div>
 
       {/* Main Content */}
-      <main className="flex-1 p-2 sm:p-4 md:p-6 overflow-auto md:ml-80">
+      <main className="flex-1 min-w-0 px-4 pb-8 sm:px-6 md:px-10 md:py-9 overflow-auto md:ml-[264px]">
         {showWelcome && (
-          <div className="mb-4 rounded-2xl border border-[#e7cda1] bg-[#fff7ea] px-5 py-4 text-[#3a2413]">
+          <div className="mb-6 rounded-[22px] border border-[#e3d3b8] bg-[#fffaf0] px-6 py-5 text-[#3a2413] shadow-[0_14px_32px_rgba(90,60,25,0.13)]">
             <p className="font-bold">Welcome to your own workspace</p>
             <p className="mt-1 text-sm leading-relaxed">
               This space is private to you — write your entries in English

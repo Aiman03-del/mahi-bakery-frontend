@@ -31,16 +31,12 @@ const Sidebar = ({ onNavigate }) => {
   const isActive = (path) => location.pathname === path;
 
   return (
-    <aside className="sticky top-0 h-screen w-80 bg-white shadow-xl flex flex-col justify-between py-8 px-6 border-r border-gray-100 max-h-screen">
+    <aside className="sticky top-0 h-screen w-full bg-[#3a2413] text-[#f3e5cb] flex flex-col justify-between py-7 px-5 max-h-screen">
       {/* Top: Logo & Title */}
       <div className="flex-1 flex flex-col min-h-0">
-        <div className="flex items-center gap-3 mb-10">
-          <div className="w-16 h-16 rounded-full flex items-center justify-center text-white text-2xl font-bold">
-            <img src={logo} alt="Logo" className="h-10 w-14 object-contain" />
-          </div>
-          <span className="text-2xl font-extrabold text-secondary tracking-wide whitespace-nowrap">
-            Mahi Bakery
-          </span>
+        <div className="flex items-center gap-3 mb-8 px-1.5">
+          <img src={logo} alt="Logo" className="h-11 w-11 object-contain" />
+          <span className="whitespace-nowrap"><span className="block font-display text-[21px] font-semibold leading-tight text-[#fdf3df]">Mahi Bakery</span><span className="block text-[10.5px] uppercase tracking-[0.16em] text-[#c8a87e] mt-0.5">Management</span></span>
         </div>
 
         {/* Home & Back Icons Row */}
@@ -48,25 +44,19 @@ const Sidebar = ({ onNavigate }) => {
           <Link
             to="/"
             onClick={() => onNavigate && onNavigate()}
-            className={`flex items-center justify-center w-full px-0 py-3 rounded-lg text-base font-medium transition group
-              ${
-                isActive("/")
-                  ? "bg-primary/30 text-accent font-bold"
-                  : "text-secondary hover:bg-primary/20 hover:text-accent"
-              }
-            `}
+            className={`flex items-center justify-center w-full px-0 py-2.5 rounded-[14px] text-base font-medium transition group ${
+                isActive("/") ? "bg-[#b4651f] text-[#fff7ea]" : "text-[#d9c39c] hover:bg-white/10 hover:text-[#fdf3df]"
+              }`}
             style={{ flex: 1 }}
             title="Home"
           >
             <AiOutlineHome
-              className={`text-2xl mx-auto ${
-                isActive("/") ? "text-accent" : "group-hover:text-accent"
-              }`}
+              className="text-[22px] mx-auto"
             />
           </Link>
           <button
             onClick={() => navigate(-1)}
-            className="flex items-center justify-center w-full px-0 py-3 rounded-lg text-base font-medium transition group text-secondary hover:bg-primary/20 hover:text-accent"
+            className="flex items-center justify-center w-full px-0 py-2.5 rounded-[14px] text-base font-medium transition group text-[#d9c39c] hover:bg-white/10 hover:text-[#fdf3df]"
             style={{ flex: 1 }}
             title="Back"
           >
@@ -76,25 +66,19 @@ const Sidebar = ({ onNavigate }) => {
 
         {/* Navigation */}
         <nav className="flex-1 min-h-0">
-          <ul className="flex flex-col gap-2 overflow-y-auto max-h-[calc(100vh-300px)] pr-2 custom-scrollbar">
+          <ul className="flex flex-col gap-1 overflow-y-auto max-h-[calc(100vh-300px)] pr-1 custom-scrollbar">
             {NAV_ITEMS.map(({ to, label, Icon }) => (
               <li key={to}>
                 <Link
                   to={to}
                   onClick={() => onNavigate && onNavigate()}
-                  className={`flex items-center gap-3 px-4 py-3 rounded-lg text-base font-medium transition group
-                    ${
+                  className={`flex items-center gap-3 px-3.5 py-[11px] rounded-[14px] text-[14.5px] transition group ${
                       isActive(to)
-                        ? "bg-primary/30 text-accent font-bold"
-                        : "text-secondary hover:bg-primary/20 hover:text-accent"
-                    }
-                  `}
-                >
-                  <Icon
-                    className={`text-xl ${
-                      isActive(to) ? "text-accent" : "group-hover:text-accent"
+                        ? "bg-[#b4651f] text-[#fff7ea] font-semibold shadow-[0_8px_18px_rgba(0,0,0,0.25)]"
+                        : "text-[#d9c39c] font-medium hover:bg-white/10 hover:text-[#fdf3df]"
                     }`}
-                  />
+                >
+                  <Icon className="text-lg shrink-0" />
                   {label}
                 </Link>
               </li>
@@ -104,24 +88,24 @@ const Sidebar = ({ onNavigate }) => {
       </div>
 
       {/* Bottom: user info only */}
-      <div>
-        <div className="flex items-center gap-3 p-3 rounded-lg bg-primary/10">
+      <div className="min-w-0">
+        <div className="flex items-center gap-3 p-3.5 rounded-[22px] bg-[#4a2f18] border border-[#5c3d20] shadow-[0_14px_32px_rgba(0,0,0,0.2)]">
           {photoURL ? (
             <img
               src={photoURL}
               alt={displayName}
-              className="w-12 h-12 rounded-full object-cover shadow"
+              className="w-[38px] h-[38px] rounded-full object-cover shrink-0"
             />
           ) : (
-            <div className="w-12 h-12 rounded-full bg-accent flex items-center justify-center text-white font-bold text-lg shadow">
+            <div className="w-[38px] h-[38px] rounded-full bg-[#8a4b16] flex items-center justify-center text-[#fff7ea] font-bold text-[15px] shrink-0">
               {displayName?.[0] || "U"}
             </div>
           )}
           <div>
-            <div className="font-semibold text-secondary leading-tight">
+            <div className="font-semibold text-[#fdf3df] text-[13.5px] leading-tight truncate">
               {displayName}
             </div>
-            <div className="text-xs text-gray-400">{email}</div>
+            <div className="text-[11.5px] text-[#c8a87e] truncate">{email}</div>
           </div>
         </div>
       </div>
