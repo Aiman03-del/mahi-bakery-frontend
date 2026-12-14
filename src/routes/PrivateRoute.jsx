@@ -1,6 +1,7 @@
 import React from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
+import LoadingScreen from "../Components/LoadingScreen";
 
 const PrivateRoute = ({ children }) => {
   const { user, loading } = useAuth();
@@ -8,9 +9,7 @@ const PrivateRoute = ({ children }) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <span className="text-accent text-lg">লোড হচ্ছে...</span>
-      </div>
+      <LoadingScreen variant="full" />
     );
   }
 

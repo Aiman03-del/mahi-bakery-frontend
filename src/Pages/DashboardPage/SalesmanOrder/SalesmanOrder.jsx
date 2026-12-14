@@ -6,6 +6,7 @@ import CalendarModal from "./CalendarModal";
 import useSalesmanOrder from "./useSalesmanOrder";
 import { toBangla } from "./helpers";
 import { apiFetch } from "../../../config/api";
+import LoadingScreen from "../../../Components/LoadingScreen";
 
 const SalesmanOrder = () => {
   const {
@@ -62,7 +63,7 @@ const SalesmanOrder = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items, categoryNames, cellValues, ghorerMal, salesmen]);
 
-  if (loading) return <div className="p-6 text-center">Loading...</div>;
+  if (loading) return <LoadingScreen />;
 
   return (
     <>

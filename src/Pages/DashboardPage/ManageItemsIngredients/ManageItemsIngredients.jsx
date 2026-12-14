@@ -6,6 +6,7 @@ import CategoriesTab from "./CategoriesTab";
 import { getTimestampFromObjectId, paginate } from "./helpers";
 import useSalesmen from "./useSalesmen";
 import { apiFetch } from "../../../config/api";
+import LoadingScreen from "../../../Components/LoadingScreen";
 
 const PAGE_SIZE = 6;
 
@@ -347,7 +348,7 @@ const ManageItemsIngredients = () => {
         )}
       </div>
       {loading ? (
-        <div className="text-center">Loading...</div>
+        <LoadingScreen />
       ) : (
         <>
           {activeTab === "items" && (

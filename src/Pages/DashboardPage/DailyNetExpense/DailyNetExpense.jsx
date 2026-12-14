@@ -4,6 +4,7 @@ import { toast, Toaster } from "react-hot-toast";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { apiFetch } from "../../../config/api";
 import { useAutoRefresh } from "../../../hooks/useAutoRefresh";
+import LoadingScreen from "../../../Components/LoadingScreen";
 
 const toEnglishNumber = (str) =>
   (str || "")
@@ -79,7 +80,7 @@ const DailyNetExpense = () => {
     [usage, selectedItems]
   );
 
-  if (loading) return <div className="p-6 text-center">Loading...</div>;
+  if (loading) return <LoadingScreen />;
   if (!usage || !items.length) return null;
 
   const itemPriceMap = {};

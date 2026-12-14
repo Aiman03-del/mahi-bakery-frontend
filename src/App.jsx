@@ -6,6 +6,7 @@ import DashboardLayout from "./Layout/DashboardLayout";
 import PrivateRoute from "./routes/PrivateRoute";
 import Login from "./Pages/LoginPage/Login";
 import Register from "./Pages/RegisterPage/Register";
+import LoadingScreen from "./Components/LoadingScreen";
 
 // Dashboard pages load on demand so the first paint stays light.
 const DailyCalculation = React.lazy(() =>
@@ -28,7 +29,7 @@ const ManageItemsIngredients = React.lazy(() =>
 );
 
 const lazy = (Page) => (
-  <Suspense fallback={<div>Loading...</div>}>
+  <Suspense fallback={<LoadingScreen variant="full" />}>
     <Page />
   </Suspense>
 );
