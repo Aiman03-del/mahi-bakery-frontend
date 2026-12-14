@@ -6,6 +6,8 @@ import useDailyCalculation from "./useDailyCalculation";
 import DatePickerWithControls from "./DatePickerWithControls";
 import IngredientRow from "./IngredientRow";
 import SaveButton from "./SaveButton";
+import EmptyWorkspace from "../../../Components/EmptyWorkspace";
+import LoadingScreen from "../../../Components/LoadingScreen";
 
 const MemoizedIngredientRow = React.memo(IngredientRow);
 
@@ -279,14 +281,21 @@ const memoHandleChange = useCallback(
     ]
   );
 
+  if (loading) return <LoadingScreen />;
+  if (!items.length || !ingredients.length) {
+    return (
+      <EmptyWorkspace
+        title="Your workspace is empty"
+        message="Add your items and ingredients first, then your daily calculation will appear here. You can write in English or Bangla."
+      />
+    );
+  }
   if (
-    !items.length ||
-    !ingredients.length ||
     values.length !== ingredients.length ||
     prices.length !== ingredients.length ||
     values.some((row) => row.length !== items.length)
   ) {
-    return null;
+    return <LoadingScreen />;
   }
 
   return (

@@ -5,6 +5,7 @@ import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { apiFetch } from "../../../config/api";
 import { useAutoRefresh } from "../../../hooks/useAutoRefresh";
 import LoadingScreen from "../../../Components/LoadingScreen";
+import EmptyWorkspace from "../../../Components/EmptyWorkspace";
 
 const toEnglishNumber = (str) =>
   (str || "")
@@ -81,7 +82,15 @@ const DailyNetExpense = () => {
   );
 
   if (loading) return <LoadingScreen />;
-  if (!usage || !items.length) return null;
+  if (!items.length) {
+    return (
+      <EmptyWorkspace
+        title="Your workspace is empty"
+        message="Add your items first, then your daily net expense will appear here. You can write in English or Bangla."
+      />
+    );
+  }
+  if (!usage) return <LoadingScreen />;
 
   const itemPriceMap = {};
   items.forEach((item) => {

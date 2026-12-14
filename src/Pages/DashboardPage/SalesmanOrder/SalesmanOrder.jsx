@@ -7,6 +7,7 @@ import useSalesmanOrder from "./useSalesmanOrder";
 import { toBangla } from "./helpers";
 import { apiFetch } from "../../../config/api";
 import LoadingScreen from "../../../Components/LoadingScreen";
+import EmptyWorkspace from "../../../Components/EmptyWorkspace";
 
 const SalesmanOrder = () => {
   const {
@@ -64,6 +65,14 @@ const SalesmanOrder = () => {
   }, [items, categoryNames, cellValues, ghorerMal, salesmen]);
 
   if (loading) return <LoadingScreen />;
+  if (!salesmen.length || !items.length) {
+    return (
+      <EmptyWorkspace
+        title="Your workspace is empty"
+        message="Add your salesmen and items first, then salesman orders will appear here. You can write in English or Bangla."
+      />
+    );
+  }
 
   return (
     <>

@@ -1,5 +1,5 @@
 import React, { Suspense } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import Home from "./Pages/Homepage/Home";
 import MainLayout from "./Layout/MainLayout";
 import DashboardLayout from "./Layout/DashboardLayout";
@@ -61,6 +61,7 @@ function App() {
       </Route>
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

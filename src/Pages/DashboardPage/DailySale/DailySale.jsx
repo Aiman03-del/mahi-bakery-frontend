@@ -8,6 +8,7 @@ import {
 import { MdCancel } from "react-icons/md";
 import { apiFetch } from "../../../config/api";
 import { useAutoRefresh } from "../../../hooks/useAutoRefresh";
+import EmptyWorkspace from "../../../Components/EmptyWorkspace";
 import LoadingScreen from "../../../Components/LoadingScreen";
 
 const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
@@ -566,6 +567,11 @@ const DailySale = () => {
       <div className="space-y-4">
         {loading ? (
           <LoadingScreen />
+        ) : !salesmen.length ? (
+          <EmptyWorkspace
+            title="Your workspace is empty"
+            message="Add your salesmen and items first, then daily sale entry will appear here. You can write in English or Bangla."
+          />
         ) : (
           salesmen.map((salesman, rowIdx) => (
             <SalesmanSaleCard
