@@ -91,7 +91,7 @@ const Register = () => {
         Create your account
       </h2>
       <p className="mt-1.5 mb-5 text-[15px] text-cocoa-soft">
-        Register once, then log in to open the dashboard.
+        Dashboard access is limited to the bakery admin accounts. Registering alone does not grant access.
       </p>
 
       <form onSubmit={handleRegister} className="flex flex-col gap-3.5">

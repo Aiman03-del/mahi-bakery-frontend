@@ -11,6 +11,7 @@ import {
 import app from "../../Firebase/Firebase.config";
 import AuthContext from "./AuthContext";
 import { apiFetch, setAuthTokenGetter } from "../config/api";
+import { isAllowedEmail } from "../config/allowlist";
 
 const auth = getAuth(app);
 const googleProvider = new GoogleAuthProvider();
@@ -23,7 +24,8 @@ setAuthTokenGetter(async () =>
 
 const saveUserToDB = async (user) => {
   // user: { displayName, photoURL, email, role }
-  if (!user?.email) return;
+  // Non-allowlisted accounts get no dashboard access and are not saved.
+  if (!user?.email || !isAllowedEmail(user.email)) return;
   const existing = await fetchUserByEmail(user.email);
   if (!existing || !existing.email) {
     // New user, insert with role
@@ -55,7 +57,7 @@ const AuthProvider = ({ children }) => {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       setUser(firebaseUser);
-      if (firebaseUser?.email) {
+      if (firebaseUser?.email && isAllowedEmail(firebaseUser.email)) {
         const dbUserData = await fetchUserByEmail(firebaseUser.email);
         setDbUser(dbUserData);
       } else {
