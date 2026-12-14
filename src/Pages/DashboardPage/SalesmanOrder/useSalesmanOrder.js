@@ -1,12 +1,12 @@
 import { useEffect, useState, useRef } from "react";
 import { toast } from "react-hot-toast";
 import { getTimestampFromObjectId, toEnglishNumber, toBangla } from "./helpers";
+import { apiFetch } from "../../../config/api";
 
-// Dummy API endpoints (replace with your actual endpoints)
-const API_ITEMS = "https://mahi-bakery.onrender.com/api/items";
-const API_SALESMEN = "https://mahi-bakery.onrender.com/api/salesmen";
-const API_ORDERS = "https://mahi-bakery.onrender.com/api/salesman-orders";
-const API_DAY_ORDERS = "https://mahi-bakery.onrender.com/api/salesman-day-orders";
+const API_ITEMS = "/api/items";
+const API_SALESMEN = "/api/salesmen";
+const API_ORDERS = "/api/salesman-orders";
+const API_DAY_ORDERS = "/api/salesman-day-orders";
 
 export default function useSalesmanOrder() {
   const [items, setItems] = useState([]);
@@ -29,9 +29,9 @@ export default function useSalesmanOrder() {
   useEffect(() => {
     setLoading(true);
     Promise.all([
-      fetch(`${API_ITEMS}`).then(res => res.json()),
-      fetch(`${API_SALESMEN}`).then(res => res.json()),
-      fetch(`${API_ORDERS}?date=${date}`).then(res => res.json()),
+      apiFetch(API_ITEMS).then(res => res.json()),
+      apiFetch(API_SALESMEN).then(res => res.json()),
+      apiFetch(`${API_ORDERS}?date=${date}`).then(res => res.json()),
     ]).then(([itemsData, salesmenData, ordersData]) => {
       // Sort items: oldest first (top), newest last (bottom)
       const sortedItems = [...itemsData].sort(
@@ -72,9 +72,8 @@ export default function useSalesmanOrder() {
   // Save cell value to backend on blur
   const handleCellBlur = async (salesmanId, itemId, value) => {
     try {
-      const res = await fetch(API_ORDERS, {
+      const res = await apiFetch(API_ORDERS, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           salesmanId,
           itemId,
@@ -175,9 +174,8 @@ export default function useSalesmanOrder() {
         0
       );
       // Save daily summary
-      await fetch(API_DAY_ORDERS, {
+      await apiFetch(API_DAY_ORDERS, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           date,
           salesman,

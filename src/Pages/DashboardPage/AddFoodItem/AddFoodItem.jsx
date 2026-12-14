@@ -1,8 +1,16 @@
 import React, { useState } from "react";
-import { toast } from "react-hot-toast";
+import { toast, Toaster } from "react-hot-toast";
+import { apiFetch } from "../../../config/api";
+
+const TABS = [
+  { label: "ফুড আইটেম", key: "item" },
+  { label: "ইনগ্রেডিয়েন্ট", key: "ingredient" },
+  { label: "সেলস ম্যান", key: "salesman" },
+];
 
 
 const AddFoodItem = () => {
+  const [activeTab, setActiveTab] = useState("item");
   const [itemName, setItemName] = useState("");
   const [itemPrice, setItemPrice] = useState(""); // new
   const [ingredientName, setIngredientName] = useState("");
@@ -16,9 +24,8 @@ const AddFoodItem = () => {
     if (!itemName.trim()) return;
     setLoading(true);
     try {
-      const res = await fetch(`https://mahi-bakery.onrender.com/api/items`, {
+      const res = await apiFetch(`/api/items`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: itemName, price: itemPrice }),
       });
       if (res.ok) {
@@ -39,9 +46,8 @@ const AddFoodItem = () => {
     if (!ingredientName.trim()) return;
     setLoading(true);
     try {
-      const res = await fetch(`https://mahi-bakery.onrender.com/api/ingredients`, {
+      const res = await apiFetch(`/api/ingredients`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: ingredientName, price: ingredientPrice }),
       });
       if (res.ok) {
@@ -62,9 +68,8 @@ const AddFoodItem = () => {
     if (!salesmanName.trim()) return; // Only name is required
     setLoading(true);
     try {
-      const res = await fetch(`https://mahi-bakery.onrender.com/api/salesmen`, {
+      const res = await apiFetch(`/api/salesmen`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: salesmanName, phone: salesmanPhone }), // phone can be empty
       });
       if (res.ok) {
@@ -84,9 +89,25 @@ const AddFoodItem = () => {
 
   return (
     <div className="p-4 max-w-md mx-auto space-y-8">
+      <Toaster position="top-center" />
       <h1 className="text-2xl font-extrabold text-center text-accent mb-8 tracking-tight">
         নতুন ফুড আইটেম, ইনগ্রেডিয়েন্ট ও সেলস ম্যান যোগ করুন
       </h1>
+      <div className="flex justify-center mb-4">
+        {TABS.map((tab) => (
+          <button
+            key={tab.key}
+            className={`px-4 py-2 rounded-t font-bold border-b-2 transition
+              ${activeTab === tab.key ? "border-accent text-accent bg-accent/10" : "border-transparent text-secondary bg-white hover:bg-accent/5"}
+            `}
+            onClick={() => setActiveTab(tab.key)}
+            type="button"
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+      {activeTab === "item" && (
       <div className="bg-white rounded-xl shadow-lg p-6 border border-accent/30">
         <h2 className="text-xl font-bold text-accent mb-4 flex items-center gap-2">
           <span className="inline-block bg-accent/10 rounded-full p-2">
@@ -120,6 +141,8 @@ const AddFoodItem = () => {
           </button>
         </form>
       </div>
+      )}
+      {activeTab === "ingredient" && (
       <div className="bg-white rounded-xl shadow-lg p-6 border border-accent/30">
         <h2 className="text-xl font-bold text-accent mb-4 flex items-center gap-2">
           <span className="inline-block bg-accent/10 rounded-full p-2">
@@ -153,6 +176,8 @@ const AddFoodItem = () => {
           </button>
         </form>
       </div>
+      )}
+      {activeTab === "salesman" && (
       <div className="bg-white rounded-xl shadow-lg p-6 border border-accent/30">
         <h2 className="text-xl font-bold text-accent mb-4 flex items-center gap-2">
           <span className="inline-block bg-accent/10 rounded-full p-2">
@@ -186,6 +211,7 @@ const AddFoodItem = () => {
           </button>
         </form>
       </div>
+      )}
     </div>
   );
 };

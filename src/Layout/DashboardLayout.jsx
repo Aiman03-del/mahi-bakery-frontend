@@ -36,7 +36,7 @@ const   DashboardLayout = () => {
       <div
         className={`
           fixed top-0 left-0 z-40
-          h-screen w-64
+          h-screen w-80
           bg-white
           transition-transform duration-200
           ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
@@ -68,7 +68,7 @@ const   DashboardLayout = () => {
       </div>
 
       {/* Main Content */}
-      <main className="flex-1 p-2 sm:p-4 md:p-6 overflow-auto md:ml-64">
+      <main className="flex-1 p-2 sm:p-4 md:p-6 overflow-auto md:ml-80">
         <Outlet />
       </main>
     </div>

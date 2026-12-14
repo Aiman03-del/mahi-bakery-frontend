@@ -1,25 +1,23 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { toast } from "react-hot-toast";
-
-const api = "https://mahi-bakery.onrender.com/api";
+import { apiFetch } from "../../../config/api";
 
 export default function useSalesmen() {
   const [salesmen, setSalesmen] = useState([]);
 
-  const fetchSalesmen = async () => {
+  const fetchSalesmen = useCallback(async () => {
     try {
-      const res = await fetch(`${api}/salesmen`);
+      const res = await apiFetch(`/api/salesmen`);
       const data = await res.json();
       setSalesmen(data || []);
     } catch {
       toast.error("Failed to fetch salesmen");
     }
-  };
+  }, []);
 
   const handleSaveSalesman = async (id, name, phone) => {
-    await fetch(`${api}/salesmen/${id}`, {
+    await apiFetch(`/api/salesmen/${id}`, {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name, phone }),
     });
     fetchSalesmen();
@@ -27,7 +25,7 @@ export default function useSalesmen() {
 
   const handleDeleteSalesman = async id => {
     if (!window.confirm("Are you sure to delete this salesman?")) return;
-    await fetch(`${api}/salesmen/${id}`, { method: "DELETE" });
+    await apiFetch(`/api/salesmen/${id}`, { method: "DELETE" });
     fetchSalesmen();
   };
 

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, createRef } from "react";
 import { toast } from "react-hot-toast";
+import { apiFetch } from "../../../config/api";
 
 const useDailyCalculation = () => {
   const today = new Date();
@@ -37,6 +38,8 @@ const useDailyCalculation = () => {
   const [retails, setRetails] = useState([]);
   const retailRefs = useRef([]);
   const [pieces, setPieces] = useState([]);
+  // Items picked for the loaded day (saved with the usage record)
+  const [savedSelectedItems, setSavedSelectedItems] = useState(null);
   const piecesRefs = useRef([]);
   const inputRefs = useRef([]);
   const priceRefs = useRef([]);
@@ -48,8 +51,8 @@ const useDailyCalculation = () => {
     const fetchData = async () => {
       try {
         const [itemRes, ingRes] = await Promise.all([
-          fetch(`https://mahi-bakery.onrender.com/api/items`),
-          fetch(`https://mahi-bakery.onrender.com/api/ingredients`),
+          apiFetch(`/api/items`),
+          apiFetch(`/api/ingredients`),
         ]);
         const itemData = await itemRes.json();
         const ingData = await ingRes.json();
@@ -77,7 +80,7 @@ const useDailyCalculation = () => {
     const fetchUsage = async () => {
       const dateKey = getDateKey(new Date(selectedDate));
       try {
-        const res = await fetch(`https://mahi-bakery.onrender.com/api/usage/${dateKey}`);
+        const res = await apiFetch(`/api/usage/${dateKey}`);
         if (res.ok) {
           const data = await res.json();
           let newValues = ingredients.map(() => Array(items.length).fill(""));
@@ -125,6 +128,12 @@ const useDailyCalculation = () => {
             ];
           }
           setPieces(loadedPieces.slice(0, items.length));
+          setSavedSelectedItems({
+            date: dateKey,
+            selectedItems: Array.isArray(data.selectedItems)
+              ? data.selectedItems
+              : [],
+          });
         } else if (res.status === 404) {
           setValues(
             Array.from({ length: ingredients.length }, () =>
@@ -212,6 +221,15 @@ const useDailyCalculation = () => {
   };
 
   
+
+  const handlePriceChange = (rowIdx, e) => {
+    let val = e.target.value;
+    val = val.replace(/[০-৯]/g, (d) => "০১২৩৪৫৬৭৮৯".indexOf(d));
+    val = val.replace(/[^\d.]/g, "");
+    const newPrices = [...prices];
+    newPrices[rowIdx] = val;
+    setPrices(newPrices);
+  };
 
   const handleRetailChange = (rowIdx, e) => {
     let val = e.target.value;
@@ -335,7 +353,7 @@ const useDailyCalculation = () => {
     )
     .reduce((sum, v) => sum + v, 0);
 
-  const handleSave = async () => {
+  const handleSave = async (selectedItems = []) => {
     setLoading(true);
     const itemsForBackend = items.map((item, colIdx) => ({
       name: item,
@@ -362,9 +380,8 @@ const useDailyCalculation = () => {
     const dateStr = selectedDate;
 
     try {
-      const res = await fetch(`https://mahi-bakery.onrender.com/usage`, {
+      const res = await apiFetch(`/usage`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           date: dateStr,
           items: itemsForBackend,
@@ -372,17 +389,20 @@ const useDailyCalculation = () => {
           retails: retailsForBackend,
           pieces: piecesForBackend,
           totalExpense: totalExpense.toFixed(2),
+          selectedItems,
         }),
       });
       if (res.ok) {
         toast.success("Saved successfully!");
-      } else {
-        toast.error("Failed to save!");
+        setLoading(false);
+        return true;
       }
+      toast.error("Failed to save!");
     } catch {
       toast.error("Failed to save!");
     }
     setLoading(false);
+    return false;
   };
 
   useEffect(() => {
@@ -412,6 +432,7 @@ const useDailyCalculation = () => {
     retailRefs,
     piecesRefs,
     handleChange,
+    handlePriceChange,
     handleRetailChange,
     handlePiecesChange,
     handleKeyDown,
@@ -426,6 +447,7 @@ const useDailyCalculation = () => {
     setIsDatePickerOpen,
     defaultPrices,
     getPrice,
+    savedSelectedItems,
   };
 };
 

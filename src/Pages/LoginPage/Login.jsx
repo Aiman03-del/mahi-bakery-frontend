@@ -18,8 +18,11 @@ const Login = () => {
     try {
       await loginWithEmail(email, password);
       toast.success("লগ ইন সফল হয়েছে!");
-      setTimeout(() => navigate("/dashboard", { replace: true }), 800);
-    } catch (error) {
+      setTimeout(
+        () => navigate(location.state?.from?.pathname || "/dashboard", { replace: true }),
+        800
+      );
+    } catch {
       toast.error("ইমেইল বা পাসওয়ার্ড ভুল অথবা একাউন্ট নেই।");
     }
   };
@@ -29,7 +32,7 @@ const Login = () => {
       await loginWithGoogle();
       toast.success("গুগল লগ ইন সফল হয়েছে!");
       setTimeout(() => navigate("/dashboard", { replace: true }), 800);
-    } catch (error) {
+    } catch {
       toast.error("গুগল লগ ইন ব্যর্থ!");
     }
   };

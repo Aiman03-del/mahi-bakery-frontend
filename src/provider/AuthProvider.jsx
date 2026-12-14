@@ -10,9 +10,16 @@ import {
 } from "firebase/auth";
 import app from "../../Firebase/Firebase.config";
 import AuthContext from "./AuthContext";
+import { apiFetch, setAuthTokenGetter } from "../config/api";
 
 const auth = getAuth(app);
 const googleProvider = new GoogleAuthProvider();
+
+// Let apiFetch attach the signed-in user's Firebase ID token to
+// backend requests (required on write routes once backend auth is on).
+setAuthTokenGetter(async () =>
+  auth.currentUser ? auth.currentUser.getIdToken() : null
+);
 
 const saveUserToDB = async (user) => {
   // user: { displayName, photoURL, email, role }
@@ -20,9 +27,8 @@ const saveUserToDB = async (user) => {
   const existing = await fetchUserByEmail(user.email);
   if (!existing || !existing.email) {
     // New user, insert with role
-    await fetch(`https://mahi-bakery.onrender.com/api/users`, {
+    await apiFetch(`/api/users`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(user),
     });
   }
@@ -31,9 +37,7 @@ const saveUserToDB = async (user) => {
 
 const fetchUserByEmail = async (email) => {
   try {
-    const res = await fetch(
-      `https://mahi-bakery.onrender.com/api/users/${email}`
-    );
+    const res = await apiFetch(`/api/users/${email}`);
     if (res.status === 404) return null;
     if (!res.ok) return null;
     return await res.json();
@@ -56,8 +60,6 @@ const AuthProvider = ({ children }) => {
         setDbUser(dbUserData);
       } else {
         setDbUser(null);
-        // Log current user data (null)
-        console.log("Current user:", null);
       }
       setLoading(false);
     });
@@ -77,7 +79,6 @@ const AuthProvider = ({ children }) => {
     };
     await saveUserToDB(userData); // Always upsert (insert or update)
     setLoading(false);
-    console.log("Login Success", userData);
   };
 
   // Email Login (with displayName, photoURL)
@@ -95,9 +96,7 @@ const AuthProvider = ({ children }) => {
     };
     await saveUserToDB(userData);
     setLoading(false);
-    console.log("Login Success", userData);
   };
-console.log('currentUser:', dbUser);
 
   // Logout
   const logout = async () => {
@@ -115,6 +114,8 @@ console.log('currentUser:', dbUser);
     logout,
     fetchUserByEmail,
     saveUserToDB, // <-- add this so Register page can use it
+    getIdToken: async () =>
+      auth.currentUser ? auth.currentUser.getIdToken() : null,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

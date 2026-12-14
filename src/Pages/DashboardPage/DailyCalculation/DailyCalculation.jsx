@@ -1,5 +1,7 @@
-import React, { useMemo, useCallback } from "react";
+import React, { useMemo, useCallback, useEffect, useRef, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
+import Select from "react-select";
+import { Toaster } from "react-hot-toast";
 import useDailyCalculation from "./useDailyCalculation";
 import DatePickerWithControls from "./DatePickerWithControls";
 import IngredientRow from "./IngredientRow";
@@ -27,19 +29,42 @@ const DailyCalculation = () => {
     handlePriceChange,
     handleRetailChange,
     handlePiecesChange,
-    handleKeyDown,
     handlePriceKeyDown,
     handleRetailKeyDown,
-    handlePiecesKeyDown,
     toBangla,
     rowSum,
-    totalAmount,
     handleSave,
     isDatePickerOpen,
     setIsDatePickerOpen,
     defaultPrices,
     getPrice,
+    savedSelectedItems,
   } = useDailyCalculation();
+
+  // Which item columns are shown for this day (saved with the record)
+  const [selectedItems, setSelectedItems] = useState([]);
+  const syncedDateRef = useRef(null);
+
+  useEffect(() => {
+    if (!items.length || !savedSelectedItems) return;
+    if (savedSelectedItems.date !== selectedDate) return;
+    if (syncedDateRef.current === selectedDate) return;
+    syncedDateRef.current = selectedDate;
+    setSelectedItems(
+      savedSelectedItems.selectedItems.length > 0
+        ? savedSelectedItems.selectedItems
+        : items.slice(0, 1)
+    );
+  }, [items, selectedDate, savedSelectedItems]);
+
+  const visibleItems = useMemo(
+    () => items.filter((item) => selectedItems.includes(item)),
+    [items, selectedItems]
+  );
+  const visibleIndexes = useMemo(
+    () => visibleItems.map((item) => items.indexOf(item)),
+    [visibleItems, items]
+  );
 
   // react-hook-form setup
   const { control, handleSubmit, setValue, getValues } = useForm({
@@ -100,12 +125,103 @@ const memoHandleChange = useCallback(
     },
     [handlePiecesChange, getValues, setValue]
   );
-  const memoHandleKeyDown = useCallback(handleKeyDown, [values]);
   const memoHandlePriceKeyDown = useCallback(handlePriceKeyDown, [prices]);
   const memoHandleRetailKeyDown = useCallback(handleRetailKeyDown, [retails]);
-  const memoHandlePiecesKeyDown = useCallback(handlePiecesKeyDown, [pieces]);
   const memoToBangla = useCallback(toBangla, []);
   const memoRowSum = useCallback(rowSum, [values]);
+
+  // Handlers for the visible (selected) columns only; they translate
+  // back to the item's real column index before touching state.
+  const visibleHandleChange = useCallback(
+    (rowIdx, visibleColIdx, e) =>
+      memoHandleChange(rowIdx, visibleIndexes[visibleColIdx], e),
+    [memoHandleChange, visibleIndexes]
+  );
+  const focusVisibleCell = useCallback(
+    (rowIdx, visibleColIdx) => {
+      const colIdx = visibleIndexes[visibleColIdx];
+      inputRefs.current[rowIdx]?.[colIdx]?.current?.focus();
+    },
+    [inputRefs, visibleIndexes]
+  );
+  const visibleHandleKeyDown = useCallback(
+    (rowIdx, visibleColIdx, e) => {
+      let nextRow = rowIdx;
+      let nextCol = visibleColIdx;
+      if (e.key === "Enter" || e.key === "ArrowDown") {
+        nextRow = (rowIdx + 1) % ingredients.length;
+      } else if (e.key === "ArrowUp") {
+        if (rowIdx === 0) {
+          const colIdx = visibleIndexes[visibleColIdx];
+          if (piecesRefs.current[colIdx]?.current) {
+            e.preventDefault();
+            piecesRefs.current[colIdx].current.focus();
+          }
+          return;
+        }
+        nextRow = (rowIdx - 1 + ingredients.length) % ingredients.length;
+      } else if (e.key === "ArrowRight") {
+        nextCol = (visibleColIdx + 1) % visibleIndexes.length;
+      } else if (e.key === "ArrowLeft") {
+        nextCol =
+          (visibleColIdx - 1 + visibleIndexes.length) % visibleIndexes.length;
+      } else {
+        return;
+      }
+      e.preventDefault();
+      focusVisibleCell(nextRow, nextCol);
+    },
+    [ingredients.length, visibleIndexes, piecesRefs, focusVisibleCell]
+  );
+  const visiblePiecesKeyDown = useCallback(
+    (visibleColIdx, e) => {
+      if (e.key === "Enter" || e.key === "ArrowDown") {
+        e.preventDefault();
+        focusVisibleCell(0, visibleColIdx);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        const next = (visibleColIdx + 1) % visibleIndexes.length;
+        piecesRefs.current[visibleIndexes[next]]?.current?.focus();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        const next =
+          (visibleColIdx - 1 + visibleIndexes.length) % visibleIndexes.length;
+        piecesRefs.current[visibleIndexes[next]]?.current?.focus();
+      }
+    },
+    [focusVisibleCell, piecesRefs, visibleIndexes]
+  );
+
+  // Total over the visible columns only
+  const visibleTotalAmount = useMemo(
+    () =>
+      ingredients.reduce((sum, _ingredient, rowIdx) => {
+        if (!values[rowIdx]) return sum;
+        const rowTotal = visibleIndexes.reduce(
+          (rowSumAcc, colIdx) => rowSumAcc + (parseFloat(values[rowIdx][colIdx]) || 0),
+          0
+        );
+        const price =
+          parseFloat(
+            String(getPrice(rowIdx)).replace(/[০-৯]/g, (d) =>
+              "০১২৩৪৫৬৭৮৯".indexOf(d)
+            )
+          ) || 0;
+        const retail =
+          parseFloat(
+            String(retails[rowIdx] ?? "").replace(/[০-৯]/g, (d) =>
+              "০১২৩৪৫৬৭৮৯".indexOf(d)
+            )
+          ) || 0;
+        return sum + rowTotal * price + retail;
+      }, 0),
+    [ingredients, values, visibleIndexes, getPrice, retails]
+  );
+
+  const onSave = async () => {
+    // Other devices pick this up via auto-refresh polling.
+    await handleSave(selectedItems);
+  };
 
   // Memoize ingredient rows
   const ingredientRows = useMemo(
@@ -115,15 +231,19 @@ const memoHandleChange = useCallback(
           key={rowIdx}
           ingredient={ingredient}
           rowIdx={rowIdx}
-          items={items}
-          values={values}
+          items={visibleItems}
+          values={values.map((row) => visibleIndexes.map((colIdx) => row[colIdx]))}
           prices={prices}
           retails={retails}
-          inputRefs={inputRefs}
+          inputRefs={{
+            current: inputRefs.current.map((row) =>
+              visibleIndexes.map((colIdx) => row[colIdx])
+            ),
+          }}
           priceRefs={priceRefs}
           retailRefs={retailRefs}
-          handleChange={memoHandleChange}
-          handleKeyDown={memoHandleKeyDown}
+          handleChange={visibleHandleChange}
+          handleKeyDown={visibleHandleKeyDown}
           handlePriceChange={memoHandlePriceChange}
           handlePriceKeyDown={memoHandlePriceKeyDown}
           handleRetailChange={memoHandleRetailChange}
@@ -137,15 +257,16 @@ const memoHandleChange = useCallback(
       )),
     [
       ingredients,
-      items,
+      visibleItems,
+      visibleIndexes,
       values,
       prices,
       retails,
       inputRefs,
       priceRefs,
       retailRefs,
-      memoHandleChange,
-      memoHandleKeyDown,
+      visibleHandleChange,
+      visibleHandleKeyDown,
       memoHandlePriceChange,
       memoHandlePriceKeyDown,
       memoHandleRetailChange,
@@ -170,7 +291,7 @@ const memoHandleChange = useCallback(
 
   return (
     <form
-      onSubmit={handleSubmit(handleSave)}
+      onSubmit={handleSubmit(onSave)}
       className="p-2 pt-10 sm:p-4 overflow-auto min-h-screen"
       onKeyDown={(e) => {
         if (
@@ -183,6 +304,7 @@ const memoHandleChange = useCallback(
         }
       }}
     >
+      <Toaster position="top-center" />
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-2">
         <h2 className="text-center text-sm md:text-xl font-bold text-secondary">
           🧮 দৈনিক ইনগ্রেডিয়েন্ট ইউজ (কেজি)
@@ -211,7 +333,7 @@ const memoHandleChange = useCallback(
               >
                 ইনগ্রেডিয়েন্ট
               </th>
-              {items.map((item, i) => (
+              {visibleItems.map((item, i) => (
                 <th
                   key={i}
                   className="border-[3px] px-2 py-2 text-nowrap text-secondary font-bold min-w-[120px] max-w-[120px] w-[120px] sticky top-0 z-30 text-center"
@@ -259,7 +381,9 @@ const memoHandleChange = useCallback(
               >
                 <span>পিস</span>
               </td>
-              {items.map((item, colIdx) => (
+              {visibleItems.map((item, visibleColIdx) => {
+                const colIdx = visibleIndexes[visibleColIdx];
+                return (
                 <td key={colIdx} className="border-[3px] px-1 py-1 bg-primary/10">
                   <Controller
                     name={`pieces.${colIdx}`}
@@ -277,7 +401,7 @@ const memoHandleChange = useCallback(
                           field.onChange(e);
                           memoHandlePiecesChange(colIdx, e);
                         }}
-                        onKeyDown={(e) => memoHandlePiecesKeyDown(colIdx, e)}
+                        onKeyDown={(e) => visiblePiecesKeyDown(visibleColIdx, e)}
                         ref={piecesRefs.current[colIdx]}
                         className="min-w-0 w-full p-1 rounded text-[10px] xs:text-xs sm:text-sm text-center font-bold focus:outline-none focus:ring-0 focus:border-transparent overflow-x-auto text-ellipsis"
                         style={{ direction: "ltr" }}
@@ -285,7 +409,8 @@ const memoHandleChange = useCallback(
                     )}
                   />
                 </td>
-              ))}
+                );
+              })}
               {/* খালি ঘরগুলো */}
               <td className="border-[3px] px-1 py-1 bg-primary/10"></td>
               <td className="border-[3px] px-2 py-1 bg-primary/10"></td>
@@ -299,16 +424,56 @@ const memoHandleChange = useCallback(
             <tr className="bg-primary/20 font-bold">
               <td
                 className="border-[3px] px-2 py-2 text-secondary text-right font-bold"
-                colSpan={items.length + 4}
+                colSpan={visibleItems.length + 4}
               >
                 মোট
               </td>
               <td className="border-[3px] px-2 py-2 text-right font-bold">
-                {toBangla(totalAmount.toFixed(2))}
+                {toBangla(visibleTotalAmount.toFixed(2))}
               </td>
             </tr>
           </tbody>
         </table>
+      </div>
+      <div className="flex items-center justify-center flex-wrap gap-2 mt-4">
+        <label className="text-accent font-semibold min-w-fit">আইটেম:</label>
+        <div className="min-w-[300px]">
+          <Select
+            isMulti
+            options={items.map((item) => ({ value: item, label: item }))}
+            value={selectedItems.map((item) => ({ value: item, label: item }))}
+            onChange={(options) =>
+              setSelectedItems(options.map((option) => option.value))
+            }
+            placeholder="আইটেম সিলেক্ট করুন..."
+            className="text-sm z-20"
+            menuPlacement="top"
+            classNames={{
+              control: ({ isFocused }) =>
+                [
+                  "bg-white border",
+                  isFocused
+                    ? "border-[#9c4f1f] ring-2 ring-[#f3c7a6] shadow-lg"
+                    : "border-gray-300 shadow",
+                  "rounded-xl px-2 py-1 min-h-[44px] text-gray-600 text-[0.95rem] transition-all",
+                ].join(" "),
+              option: ({ isSelected, isFocused }) =>
+                [
+                  isSelected
+                    ? "bg-[#f3c7a6] text-[#9c4f1f] font-bold"
+                    : isFocused
+                      ? "bg-[#9c4f1f] text-white"
+                      : "bg-white text-[#9c4f1f]",
+                  "cursor-pointer rounded-lg mx-1 my-0.5 px-3 py-2 text-[0.95rem] transition-colors",
+                ].join(" "),
+              menuList: () => "text-[#9c4f1f]",
+              placeholder: () =>
+                "text-violet-400 text-[0.95rem] font-medium tracking-wide",
+              multiValue: () =>
+                "bg-[#f3c7a6] rounded-lg px-2 py-1 text-[0.85rem] mx-0.5 my-0.5",
+            }}
+          />
+        </div>
       </div>
       {/* SaveButton is now inside the form, so it will submit the form */}
       {/* <SaveButton loading={loading} handleSave={handleSave} /> */}

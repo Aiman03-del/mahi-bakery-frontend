@@ -40,7 +40,7 @@ const Register = () => {
       setLoading(false);
       toast.success("রেজিস্ট্রেশন সফল হয়েছে!");
       setTimeout(() => navigate("/"), 800);
-    } catch (error) {
+    } catch {
       toast.error("রেজিস্ট্রেশন ব্যর্থ! ইমেইলটি হয়তো আগে ব্যবহার হয়েছে।");
       setLoading(false);
     }

@@ -9,7 +9,7 @@ export default defineConfig({
         manualChunks: {
           // বড় লাইব্রেরিগুলোকে আলাদা chunk এ ভাগ করুন
           react: ["react", "react-dom"],
-          firebase: ["firebase/app", "firebase/firestore"],
+          firebase: ["firebase/app", "firebase/auth"],
           // আপনার অন্যান্য বড় ডিপেন্ডেন্সি
         },
       },

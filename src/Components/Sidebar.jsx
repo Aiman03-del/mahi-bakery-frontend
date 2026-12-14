@@ -2,17 +2,28 @@ import React from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { AiOutlineHome } from "react-icons/ai";
 import { IoArrowBackOutline } from "react-icons/io5";
-import { MdOutlineBarChart } from "react-icons/md";
 import { BsCalendar2Day, BsPlusSquare } from "react-icons/bs";
 import { GiReceiveMoney } from "react-icons/gi";
 import logo from "../assets/logo.png";
 import useAuth from "../hooks/useAuth";
 
+const NAV_ITEMS = [
+  { to: "/dashboard/daily-calculation", label: "Daily Calculation", Icon: BsCalendar2Day },
+  { to: "/dashboard/daily-net-expense", label: "Daily Net Expense", Icon: GiReceiveMoney },
+  { to: "/dashboard/daily-sale", label: "Daily Sale", Icon: BsPlusSquare },
+  { to: "/dashboard/salesman-order", label: "Salesman Order", Icon: BsPlusSquare },
+  { to: "/dashboard/add-food-item", label: "Add Food Item", Icon: BsPlusSquare },
+  {
+    to: "/dashboard/manage-items-ingredients",
+    label: "Manage Items & Ingredients",
+    Icon: BsPlusSquare,
+  },
+];
+
 const Sidebar = ({ onNavigate }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { dbUser, user } = useAuth() || {};
-  const role = dbUser?.role || user?.role || "user";
   const displayName = dbUser?.displayName || user?.displayName || "User Name";
   const email = dbUser?.email || user?.email || "user@email.com";
   const photoURL = dbUser?.photoURL || user?.photoURL || "";
@@ -20,9 +31,7 @@ const Sidebar = ({ onNavigate }) => {
   const isActive = (path) => location.pathname === path;
 
   return (
-    <aside className="sticky top-0 h-screen w-64 bg-white shadow-xl flex flex-col justify-between py-8 px-6 border-r border-gray-100
-    max-h-screen
-    ">
+    <aside className="sticky top-0 h-screen w-80 bg-white shadow-xl flex flex-col justify-between py-8 px-6 border-r border-gray-100 max-h-screen">
       {/* Top: Logo & Title */}
       <div className="flex-1 flex flex-col min-h-0">
         <div className="flex items-center gap-3 mb-10">
@@ -68,144 +77,28 @@ const Sidebar = ({ onNavigate }) => {
         {/* Navigation */}
         <nav className="flex-1 min-h-0">
           <ul className="flex flex-col gap-2 overflow-y-auto max-h-[calc(100vh-300px)] pr-2 custom-scrollbar">
-            <li>
-              <Link
-                to="/dashboard/statistics"
-                onClick={() => onNavigate && onNavigate()}
-                className={`flex items-center gap-3 px-4 py-3 rounded-lg text-base font-medium transition group
-                  ${
-                    isActive("/dashboard/statistics")
-                      ? "bg-primary/30 text-accent font-bold"
-                      : "text-secondary hover:bg-primary/20 hover:text-accent"
-                  }
-                `}
-              >
-                <MdOutlineBarChart
-                  className={`text-xl ${
-                    isActive("/dashboard/statistics")
-                      ? "text-accent"
-                      : "group-hover:text-accent"
-                  }`}
-                />
-                Statistics
-              </Link>
-            </li>
-
-            {/* Only show below menus for admin */}
-            {role === "admin" && (
-              <>
-                <li>
-                  <Link
-                    to="/dashboard/daily-calculation"
-                    onClick={() => onNavigate && onNavigate()}
-                    className={`flex items-center gap-3 px-4 py-3 rounded-lg text-base font-medium transition group
-                      ${
-                        isActive("/dashboard/daily-calculation")
-                          ? "bg-primary/30 text-accent font-bold"
-                          : "text-secondary hover:bg-primary/20 hover:text-accent"
-                      }
-                    `}
-                  >
-                    <BsCalendar2Day
-                      className={`text-xl ${
-                        isActive("/dashboard/daily-calculation")
-                          ? "text-accent"
-                          : "group-hover:text-accent"
-                      }`}
-                    />
-                    Daily Calculation
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/dashboard/add-food-item"
-                    onClick={() => onNavigate && onNavigate()}
-                    className={`flex items-center gap-3 px-4 py-3 rounded-lg text-base font-medium transition group
-                      ${
-                        isActive("/dashboard/add-food-item")
-                          ? "bg-primary/30 text-accent font-bold"
-                          : "text-secondary hover:bg-primary/20 hover:text-accent"
-                      }
-                    `}
-                  >
-                    <BsPlusSquare
-                      className={`text-xl ${
-                        isActive("/dashboard/add-food-item")
-                          ? "text-accent"
-                          : "group-hover:text-accent"
-                      }`}
-                    />
-                    Add Food Item
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/dashboard/manage-items-ingredients"
-                    onClick={() => onNavigate && onNavigate()}
-                    className={`flex items-center gap-3 px-4 py-3 rounded-lg text-base font-medium transition group
-                      ${
-                        isActive("/dashboard/manage-items-ingredients")
-                          ? "bg-primary/30 text-accent font-bold"
-                          : "text-secondary hover:bg-primary/20 hover:text-accent"
-                      }
-                    `}
-                  >
-                    <BsPlusSquare
-                      className={`text-xl ${
-                        isActive("/dashboard/manage-items-ingredients")
-                          ? "text-accent"
-                          : "group-hover:text-accent"
-                      }`}
-                    />
-                    Manage Items & Ingredients
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/dashboard/daily-net-expense"
-                    onClick={() => onNavigate && onNavigate()}
-                    className={`flex items-center gap-3 px-4 py-3 rounded-lg text-base font-medium transition group
-                      ${
-                        isActive("/dashboard/daily-net-expense")
-                          ? "bg-primary/30 text-accent font-bold"
-                          : "text-secondary hover:bg-primary/20 hover:text-accent"
-                      }
-                    `}
-                  >
-                    <GiReceiveMoney
-                      className={`text-xl ${
-                        isActive("/dashboard/daily-net-expense")
-                          ? "text-accent"
-                          : "group-hover:text-accent"
-                      }`}
-                    />
-                    Daily Net Expense
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/dashboard/salesman-order"
-                    onClick={() => onNavigate && onNavigate()}
-                    className={`flex items-center gap-3 px-4 py-3 rounded-lg text-base font-medium transition group
-                      ${
-                        isActive("/dashboard/salesman-order")
-                          ? "bg-primary/30 text-accent font-bold"
-                          : "text-secondary hover:bg-primary/20 hover:text-accent"
-                      }
-                    `}
-                  >
-                    <BsPlusSquare
-                      className={`text-xl ${
-                        isActive("/dashboard/salesman-order")
-                          ? "text-accent"
-                          : "group-hover:text-accent"
-                      }`}
-                    />
-                    Salesman Order
-                  </Link>
-                </li>
-              </>
-            )}
+            {NAV_ITEMS.map(({ to, label, Icon }) => (
+              <li key={to}>
+                <Link
+                  to={to}
+                  onClick={() => onNavigate && onNavigate()}
+                  className={`flex items-center gap-3 px-4 py-3 rounded-lg text-base font-medium transition group
+                    ${
+                      isActive(to)
+                        ? "bg-primary/30 text-accent font-bold"
+                        : "text-secondary hover:bg-primary/20 hover:text-accent"
+                    }
+                  `}
+                >
+                  <Icon
+                    className={`text-xl ${
+                      isActive(to) ? "text-accent" : "group-hover:text-accent"
+                    }`}
+                  />
+                  {label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
       </div>
