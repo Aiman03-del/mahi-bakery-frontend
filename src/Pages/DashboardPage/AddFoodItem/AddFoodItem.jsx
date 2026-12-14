@@ -3,16 +3,21 @@ import { toast, Toaster } from "react-hot-toast";
 import { apiFetch } from "../../../config/api";
 
 const TABS = [
-  { label: "ফুড আইটেম", key: "item" },
-  { label: "ইনগ্রেডিয়েন্ট", key: "ingredient" },
-  { label: "সেলস ম্যান", key: "salesman" },
+  { label: "Food Item", key: "item", hint: "Products you sell" },
+  { label: "Ingredient", key: "ingredient", hint: "Raw materials you buy" },
+  { label: "Salesman", key: "salesman", hint: "People who sell for you" },
 ];
+
+const inputCls =
+  "w-full rounded-2xl border border-[#e3d3b8] bg-white px-4 py-3 text-[#3a2413] placeholder:text-[#b49b78] focus:outline-none focus:ring-2 focus:ring-[#b4651f]/40 focus:border-[#b4651f] transition";
+const labelCls = "block text-sm font-semibold text-[#7a5c3e] mb-1.5";
 
 
 const AddFoodItem = () => {
   const [activeTab, setActiveTab] = useState("item");
   const [itemName, setItemName] = useState("");
-  const [itemPrice, setItemPrice] = useState(""); // new
+  const [itemPrice, setItemPrice] = useState("");
+  const [itemCategory, setItemCategory] = useState("");
   const [ingredientName, setIngredientName] = useState("");
   const [ingredientPrice, setIngredientPrice] = useState(""); // new
   const [salesmanName, setSalesmanName] = useState("");
@@ -26,11 +31,12 @@ const AddFoodItem = () => {
     try {
       const res = await apiFetch(`/api/items`, {
         method: "POST",
-        body: JSON.stringify({ name: itemName, price: itemPrice }),
+        body: JSON.stringify({ name: itemName, price: itemPrice, category: itemCategory }),
       });
       if (res.ok) {
         setItemName("");
         setItemPrice("");
+        setItemCategory("");
         toast.success("New item added!");
       } else {
         toast.error("Failed to add item!");
@@ -88,130 +94,58 @@ const AddFoodItem = () => {
   };
 
   return (
-    <div className="p-4 max-w-md mx-auto space-y-8">
+    <div className="max-w-2xl mx-auto">
       <Toaster position="top-center" />
-      <h1 className="text-2xl font-extrabold text-center text-accent mb-8 tracking-tight">
-        নতুন ফুড আইটেম, ইনগ্রেডিয়েন্ট ও সেলস ম্যান যোগ করুন
-      </h1>
-      <div className="flex justify-center mb-4">
+      <div className="text-center mb-8">
+        <p className="text-[11px] uppercase tracking-[0.22em] text-[#b4651f] font-bold mb-2">Your workspace</p>
+        <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#3a2413]">Add Food Item</h1>
+        <p className="text-[#7a5c3e] mt-2">Add a food item, an ingredient, or a salesman — in English or Bangla, as you like.</p>
+      </div>
+      <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-6">
         {TABS.map((tab) => (
-          <button
-            key={tab.key}
-            className={`px-4 py-2 rounded-t font-bold border-b-2 transition
-              ${activeTab === tab.key ? "border-accent text-accent bg-accent/10" : "border-transparent text-secondary bg-white hover:bg-accent/5"}
-            `}
-            onClick={() => setActiveTab(tab.key)}
-            type="button"
-          >
-            {tab.label}
+          <button key={tab.key} type="button" onClick={() => setActiveTab(tab.key)}
+            className={`rounded-[18px] border px-3 py-3.5 text-left transition ${activeTab === tab.key ? "bg-[#3a2413] border-[#3a2413] text-[#fdf3df] shadow-[0_16px_32px_-16px_rgba(58,36,19,0.55)]" : "bg-[#fffaf0] border-[#e7d9c3] text-[#3a2413] hover:border-[#b4651f]"}`}>
+            <span className="block font-bold text-sm sm:text-base">{tab.label}</span>
+            <span className={`block text-[11px] sm:text-xs mt-0.5 ${activeTab === tab.key ? "text-[#d9c39c]" : "text-[#a07c55]"}`}>{tab.hint}</span>
           </button>
         ))}
       </div>
-      {activeTab === "item" && (
-      <div className="bg-white rounded-xl shadow-lg p-6 border border-accent/30">
-        <h2 className="text-xl font-bold text-accent mb-4 flex items-center gap-2">
-          <span className="inline-block bg-accent/10 rounded-full p-2">
-            <svg width="22" height="22" fill="none" viewBox="0 0 24 24">
-              <path d="M12 5v14M5 12h14" stroke="#a05a2c" strokeWidth="2" strokeLinecap="round"/>
-            </svg>
-          </span>
-          নতুন ফুড আইটেম যোগ করুন
-        </h2>
-        <form onSubmit={handleAddItem} className="flex gap-2 items-center">
-          <input
-            type="text"
-            placeholder="নতুন ফুড আইটেম"
-            value={itemName}
-            onChange={e => setItemName(e.target.value)}
-            className="border border-accent/40 px-3 py-2 text-secondary rounded-lg w-full focus:outline-none focus:ring-2 focus:ring-accent/30 transition"
-          />
-          <input
-            type="text" // changed from number to text
-            placeholder="দাম (৳)"
-            value={itemPrice}
-            onChange={e => setItemPrice(e.target.value)}
-            className="border border-accent/40 px-3 py-2 text-secondary rounded-lg w-28 focus:outline-none focus:ring-2 focus:ring-accent/30 transition"
-          />
-          <button
-            type="submit"
-            disabled={loading}
-            className="bg-accent text-white px-5 py-2  rounded-lg font-bold shadow hover:bg-accent/90 transition disabled:opacity-60"
-          >
-            Add
-          </button>
-        </form>
+      <div className="bg-[#fffaf0] border border-[#e7d9c3] rounded-[24px] shadow-[0_24px_48px_-24px_rgba(58,36,19,0.35)] p-6 sm:p-8">
+        {activeTab === "item" && (
+          <form onSubmit={handleAddItem} className="space-y-4">
+            <h2 className="font-display text-xl font-semibold text-[#3a2413]">New food item</h2>
+            <div><label className={labelCls}>Item name</label>
+              <input type="text" placeholder="e.g. Butter Bun" value={itemName} onChange={(e) => setItemName(e.target.value)} className={inputCls} /></div>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div><label className={labelCls}>Price (৳)</label>
+                <input type="text" inputMode="decimal" placeholder="e.g. 30" value={itemPrice} onChange={(e) => setItemPrice(e.target.value)} className={inputCls} /></div>
+              <div><label className={labelCls}>Category</label>
+                <input type="text" placeholder="e.g. Bun, Cake, Tray" value={itemCategory} onChange={(e) => setItemCategory(e.target.value)} className={inputCls} /></div>
+            </div>
+            <button type="submit" disabled={loading} className="w-full bg-[#b4651f] hover:bg-[#9a5518] text-[#fff7ea] font-bold py-3.5 rounded-full transition disabled:opacity-60">{loading ? "Adding..." : "Add item"}</button>
+          </form>
+        )}
+        {activeTab === "ingredient" && (
+          <form onSubmit={handleAddIngredient} className="space-y-4">
+            <h2 className="font-display text-xl font-semibold text-[#3a2413]">New ingredient</h2>
+            <div><label className={labelCls}>Ingredient name</label>
+              <input type="text" placeholder="e.g. Flour" value={ingredientName} onChange={(e) => setIngredientName(e.target.value)} className={inputCls} /></div>
+            <div><label className={labelCls}>Price (৳)</label>
+              <input type="text" inputMode="decimal" placeholder="e.g. 65" value={ingredientPrice} onChange={(e) => setIngredientPrice(e.target.value)} className={inputCls} /></div>
+            <button type="submit" disabled={loading} className="w-full bg-[#b4651f] hover:bg-[#9a5518] text-[#fff7ea] font-bold py-3.5 rounded-full transition disabled:opacity-60">{loading ? "Adding..." : "Add ingredient"}</button>
+          </form>
+        )}
+        {activeTab === "salesman" && (
+          <form onSubmit={handleAddSalesman} className="space-y-4">
+            <h2 className="font-display text-xl font-semibold text-[#3a2413]">New salesman</h2>
+            <div><label className={labelCls}>Name</label>
+              <input type="text" placeholder="Salesman name" value={salesmanName} onChange={(e) => setSalesmanName(e.target.value)} className={inputCls} /></div>
+            <div><label className={labelCls}>Phone number</label>
+              <input type="text" inputMode="tel" placeholder="01XXXXXXXXX" value={salesmanPhone} onChange={(e) => setSalesmanPhone(e.target.value)} className={inputCls} /></div>
+            <button type="submit" disabled={loading} className="w-full bg-[#b4651f] hover:bg-[#9a5518] text-[#fff7ea] font-bold py-3.5 rounded-full transition disabled:opacity-60">{loading ? "Adding..." : "Add salesman"}</button>
+          </form>
+        )}
       </div>
-      )}
-      {activeTab === "ingredient" && (
-      <div className="bg-white rounded-xl shadow-lg p-6 border border-accent/30">
-        <h2 className="text-xl font-bold text-accent mb-4 flex items-center gap-2">
-          <span className="inline-block bg-accent/10 rounded-full p-2">
-            <svg width="22" height="22" fill="none" viewBox="0 0 24 24">
-              <path d="M12 5v14M5 12h14" stroke="#a05a2c" strokeWidth="2" strokeLinecap="round"/>
-            </svg>
-          </span>
-          নতুন ইনগ্রেডিয়েন্ট যোগ করুন
-        </h2>
-        <form onSubmit={handleAddIngredient} className="flex gap-2 items-center">
-          <input
-            type="text"
-            placeholder="নতুন ইনগ্রেডিয়েন্ট"
-            value={ingredientName}
-            onChange={e => setIngredientName(e.target.value)}
-            className="border border-accent/40 px-3 py-2 text-secondary rounded-lg w-full focus:outline-none focus:ring-2 focus:ring-accent/30 transition"
-          />
-          <input
-            type="text" // changed from number to text
-            placeholder="দাম (৳)"
-            value={ingredientPrice}
-            onChange={e => setIngredientPrice(e.target.value)}
-            className="border border-accent/40 px-3 py-2 text-secondary rounded-lg w-28 focus:outline-none focus:ring-2 focus:ring-accent/30 transition"
-          />
-          <button
-            type="submit"
-            disabled={loading}
-            className="bg-accent text-white px-5 py-2 rounded-lg font-bold shadow hover:bg-accent/90 transition disabled:opacity-60"
-          >
-            Add
-          </button>
-        </form>
-      </div>
-      )}
-      {activeTab === "salesman" && (
-      <div className="bg-white rounded-xl shadow-lg p-6 border border-accent/30">
-        <h2 className="text-xl font-bold text-accent mb-4 flex items-center gap-2">
-          <span className="inline-block bg-accent/10 rounded-full p-2">
-            <svg width="22" height="22" fill="none" viewBox="0 0 24 24">
-              <path d="M12 5v14M5 12h14" stroke="#a05a2c" strokeWidth="2" strokeLinecap="round"/>
-            </svg>
-          </span>
-          নতুন সেলস ম্যান যোগ করুন
-        </h2>
-        <form onSubmit={handleAddSalesman} className="flex gap-2 items-center flex-col sm:flex-row">
-          <input
-            type="text"
-            placeholder="নাম"
-            value={salesmanName}
-            onChange={e => setSalesmanName(e.target.value)}
-            className="border border-accent/40 px-3 py-2 text-secondary rounded-lg w-full sm:w-1/2 focus:outline-none focus:ring-2 focus:ring-accent/30 transition"
-          />
-          <input
-            type="text"
-            placeholder="ফোন নাম্বার"
-            value={salesmanPhone}
-            onChange={e => setSalesmanPhone(e.target.value)}
-            className="border border-accent/40 px-3 py-2 text-secondary rounded-lg w-full sm:w-1/2 focus:outline-none focus:ring-2 focus:ring-accent/30 transition"
-          />
-          <button
-            type="submit"
-            disabled={loading}
-            className="bg-accent text-white px-5 py-2 rounded-lg font-bold shadow hover:bg-accent/90 transition disabled:opacity-60 w-full sm:w-auto"
-          >
-            Add
-          </button>
-        </form>
-      </div>
-      )}
     </div>
   );
 };

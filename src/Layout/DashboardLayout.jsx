@@ -4,6 +4,7 @@ import { Link, Outlet } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 import { isAllowedEmail } from "../config/allowlist";
 import { apiFetch } from "../config/api";
+import { LanguageProvider } from "../provider/LanguageContext";
 
 const   DashboardLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -29,6 +30,7 @@ const   DashboardLayout = () => {
   }, [user?.email]);
 
   return (
+    <LanguageProvider>
     <div className="dashboard-shell min-h-screen flex flex-row">
       {/* Sidebar Toggle Button for mobile */}
       <button
@@ -112,6 +114,7 @@ const   DashboardLayout = () => {
         <Outlet />
       </main>
     </div>
+    </LanguageProvider>
   );
 };
 

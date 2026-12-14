@@ -5,6 +5,7 @@ import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { apiFetch } from "../../../config/api";
 import { useAutoRefresh } from "../../../hooks/useAutoRefresh";
 import LoadingScreen from "../../../Components/LoadingScreen";
+import { useLang } from "../../../provider/LanguageContext";
 import EmptyWorkspace from "../../../Components/EmptyWorkspace";
 
 const toEnglishNumber = (str) =>
@@ -26,6 +27,7 @@ const shiftDate = (dateStr, days) => {
 };
 
 const DailyNetExpense = () => {
+  const { t } = useLang();
   const [selectedDate, setSelectedDate] = useState(() => {
     const today = new Date();
     const tzOffset = today.getTimezoneOffset() * 60000;
@@ -166,10 +168,10 @@ const DailyNetExpense = () => {
       <Toaster position="top-center" />
       <div className="p-2 sm:p-4 max-w-full sm:max-w-5xl mx-auto">
         <h2 className="text-2xl sm:text-3xl font-bold mb-6 text-secondary text-center">
-          দৈনিক নেট খরচ
+          {t("দৈনিক নেট খরচ", "Daily Net Expense")}
         </h2>
         <div className="mb-6 flex flex-col sm:flex-row items-center gap-4 justify-center text-lg sm:text-xl">
-          <label className="font-semibold text-secondary">তারিখ:</label>
+          <label className="font-semibold text-secondary">Date:</label>
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -199,7 +201,7 @@ const DailyNetExpense = () => {
             onClick={handleSave}
             disabled={saving}
           >
-            {saving ? "Saving..." : "সেভ"}
+            {saving ? "Saving..." : t("সেভ", "Save")}
           </button>
         </div>
         <div className="overflow-x-auto">
@@ -216,7 +218,7 @@ const DailyNetExpense = () => {
                   দাম
                 </th>
                 <th className="border-[3px] px-4 py-2 text-secondary font-extrabold text-lg sm:text-xl">
-                  মোট বিক্রি
+                  {t("মোট বিক্রি", "Total sales")}
                 </th>
               </tr>
             </thead>
@@ -227,7 +229,7 @@ const DailyNetExpense = () => {
                   className="border-[3px] px-4 py-2 text-secondary text-right text-lg sm:text-xl"
                   colSpan={3}
                 >
-                  মোট বিক্রি
+                  {t("মোট বিক্রি", "Total sales")}
                 </td>
                 <td className="border-[3px] px-4 py-2 text-right text-secondary text-lg sm:text-xl">
                   {toBangla(totalSales.toFixed(2))}
@@ -238,7 +240,7 @@ const DailyNetExpense = () => {
                   className="border-[3px] px-4 py-2 text-secondary text-right text-lg sm:text-xl"
                   colSpan={3}
                 >
-                  মোট খরচ
+                  {t("মোট খরচ", "Total cost")}
                 </td>
                 <td className="border-[3px] px-4 py-2 text-right text-secondary text-lg sm:text-xl">
                   {toBangla(totalExpense.toFixed(2))}
@@ -249,7 +251,7 @@ const DailyNetExpense = () => {
                   className="border-[3px] px-4 py-2 text-secondary text-right text-lg sm:text-xl"
                   colSpan={3}
                 >
-                  নেট খরচ
+                  {t("নেট খরচ", "Net expense")}
                 </td>
                 <td className="border-[3px] px-4 py-2 text-right text-secondary text-lg sm:text-xl">
                   {toBangla(netExpense.toFixed(2))}
@@ -259,7 +261,7 @@ const DailyNetExpense = () => {
           </table>
         </div>
         <div className="flex items-center flex-wrap gap-2 mb-4 justify-center">
-          <label className="text-accent font-semibold min-w-fit">আইটেম:</label>
+          <label className="text-accent font-semibold min-w-fit">{t("আইটেম:", "Item:")}</label>
           <div className="min-w-[300px]">
             <Select
               isMulti
@@ -268,7 +270,7 @@ const DailyNetExpense = () => {
               onChange={(options) =>
                 setSelectedItems(options.map((option) => option.value))
               }
-              placeholder="আইটেম সিলেক্ট করুন..."
+              placeholder={t("আইটেম সিলেক্ট করুন...", "Select items...")}
               className="text-sm z-20"
               menuPlacement="top"
               styles={{

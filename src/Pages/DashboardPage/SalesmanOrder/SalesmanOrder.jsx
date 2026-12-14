@@ -7,9 +7,11 @@ import useSalesmanOrder from "./useSalesmanOrder";
 import { toBangla } from "./helpers";
 import { apiFetch } from "../../../config/api";
 import LoadingScreen from "../../../Components/LoadingScreen";
+import { useLang } from "../../../provider/LanguageContext";
 import EmptyWorkspace from "../../../Components/EmptyWorkspace";
 
 const SalesmanOrder = () => {
+  const { t } = useLang();
   const {
     items,
     salesmen,
@@ -80,7 +82,7 @@ const SalesmanOrder = () => {
       <div className="p-2 sm:p-4 max-w-full sm:max-w-6xl mx-auto">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
           <h1 className="text-2xl sm:text-3xl font-extrabold text-accent text-center flex-1">
-            সেলস ম্যান অর্ডার
+            Salesman Order
           </h1>
           <DatePicker
             date={date}
@@ -122,7 +124,7 @@ const SalesmanOrder = () => {
                     ক্যাটাগরি
                   </th>
                   <th className="border px-4 py-2 text-secondary font-bold whitespace-nowrap">
-                    মোট পিস
+                    {t("মোট পিস", "Total pieces")}
                   </th>
                 </tr>
               </thead>
@@ -139,7 +141,7 @@ const SalesmanOrder = () => {
                 ))}
                 <tr className="bg-primary/10">
                   <td className="border px-4 py-2 text-secondary whitespace-nowrap">
-                    মোট ঘরের মাল
+                    {t("মোট ঘরের মাল", "Total house stock")}
                   </td>
                   <td className="font-bold border px-4 py-2 text-secondary text-right whitespace-nowrap">
                     {toBangla(totalGhorerMal)}
@@ -150,7 +152,7 @@ const SalesmanOrder = () => {
           </div>
         </div>
         <div className="block sm:hidden text-xs text-gray-400 text-center mt-2">
-          টেবিলটি দেখতে ডানদিকে স্ক্রল করুন।
+          {t("টেবিলটি দেখতে ডানদিকে স্ক্রল করুন।", "Scroll right to see the table.")}
         </div>
         <style>
           {`

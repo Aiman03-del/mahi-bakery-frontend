@@ -44,7 +44,7 @@ const DatePickerWithControls = ({
       </style>
       <button
         type="button"
-        aria-label="কাস্টম তারিখ নির্বাচন করুন"
+        aria-label="কাস্টম Select date"
         className="px-2 py-1 rounded text-accent cursor-pointer hover:bg-secondary/40 transition flex items-center justify-center ml-2"
         style={{ fontSize: 18, fontWeight: "bold" }}
         onClick={() => {
@@ -103,7 +103,7 @@ const DatePickerWithControls = ({
             onClick={(e) => e.stopPropagation()}
           >
             <h2 className="text-lg font-semibold mb-4 text-accent">
-              তারিখ নির্বাচন করুন
+              Select date
             </h2>
             <Calendar
               onChange={(date) => {
@@ -120,7 +120,7 @@ const DatePickerWithControls = ({
               }}
               value={calendarDate}
               maxDate={new Date()}
-              locale="bn-BD"
+              locale="en-GB"
               className="mb-4 w-full border-none"
               tileClassName={({ date }) => {
                 // 0: Sunday, 6: Saturday

@@ -6,6 +6,8 @@ import { BsCalendar2Day, BsPlusSquare } from "react-icons/bs";
 import { GiReceiveMoney } from "react-icons/gi";
 import logo from "../assets/logo.png";
 import useAuth from "../hooks/useAuth";
+import { useLang } from "../provider/LanguageContext";
+import { MdTranslate } from "react-icons/md";
 
 const NAV_ITEMS = [
   { to: "/dashboard/daily-calculation", label: "Daily Calculation", Icon: BsCalendar2Day },
@@ -24,6 +26,7 @@ const Sidebar = ({ onNavigate }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { dbUser, user } = useAuth() || {};
+  const { lang, toggle } = useLang();
   const displayName = dbUser?.displayName || user?.displayName || "User Name";
   const email = dbUser?.email || user?.email || "user@email.com";
   const photoURL = dbUser?.photoURL || user?.photoURL || "";
@@ -54,6 +57,15 @@ const Sidebar = ({ onNavigate }) => {
               className="text-[22px] mx-auto"
             />
           </Link>
+          <button
+            onClick={toggle}
+            className="flex items-center justify-center gap-1.5 w-full px-0 py-2.5 rounded-[14px] text-sm font-semibold transition text-[#d9c39c] hover:bg-white/10 hover:text-[#fdf3df]"
+            style={{ flex: 1.4 }}
+            title="Translate labels Bangla / English"
+          >
+            <MdTranslate className="text-[20px]" />
+            {lang === "bn" ? "English" : "বাংলা"}
+          </button>
           <button
             onClick={() => navigate(-1)}
             className="flex items-center justify-center w-full px-0 py-2.5 rounded-[14px] text-base font-medium transition group text-[#d9c39c] hover:bg-white/10 hover:text-[#fdf3df]"

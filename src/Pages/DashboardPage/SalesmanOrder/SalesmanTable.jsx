@@ -1,6 +1,7 @@
 import React from "react";
 import InputCell from "./InputCell";
 import { toBangla } from "./helpers";
+import { useLang } from "../../../provider/LanguageContext";
 
 const SalesmanTable = ({
   items,
@@ -15,7 +16,9 @@ const SalesmanTable = ({
   getTotalPieces,
   totalGhorerMal,
   totalMotPcs,
-}) => (
+}) => {
+  const { t } = useLang();
+  return (
   <div className="overflow-x-auto">
     <table className="min-w-[600px] w-full border-collapse mb-4 text-xs xs:text-sm sm:text-base md:text-lg rounded-xl shadow">
       <thead>
@@ -32,10 +35,10 @@ const SalesmanTable = ({
             </th>
           ))}
           <th className="border-[3px] px-2 py-2 text-secondary font-extrabold text-center min-w-[90px] max-w-[120px] w-[100px]">
-            ঘরের মাল
+            {t("ঘরের মাল", "House stock")}
           </th>
           <th className="border-[3px] px-2 py-2 text-secondary font-extrabold text-center min-w-[90px] max-w-[120px] w-[100px]">
-            মোট পিস
+            {t("মোট পিস", "Total pieces")}
           </th>
         </tr>
       </thead>
@@ -56,7 +59,7 @@ const SalesmanTable = ({
                   onBlur={e => handleCellBlur(s._id, item._id, e.target.value)}
                   inputRef={el => (inputRefs.current[`${rowIdx}_${colIdx}_salesman`] = el)}
                   onKeyDown={e => handleKeyDown(e, rowIdx, colIdx, "salesman")}
-                  placeholder="পিস"
+                  placeholder={t("পিস", "Pieces")}
                 />
               </td>
             ))}
@@ -66,7 +69,7 @@ const SalesmanTable = ({
                 onChange={e => handleGhorerMalChange(item._id, e.target.value)}
                 inputRef={el => (inputRefs.current[`${rowIdx}_ghorerMal`] = el)}
                 onKeyDown={e => handleKeyDown(e, rowIdx, salesmen.length)}
-                placeholder="ঘরের মাল"
+                placeholder={t("ঘরের মাল", "House stock")}
               />
             </td>
             <td className="border-[3px] border-secondary text-secondary px-2 py-2 text-center min-w-[90px] max-w-[120px] w-[100px] font-bold bg-primary/10">
@@ -79,7 +82,7 @@ const SalesmanTable = ({
             className="border-[3px] border-secondary px-2 py-2 text-secondary text-right"
             colSpan={1 + salesmen.length}
           >
-            মোট
+            {t("মোট", "Total")}
           </td>
           <td className="border-[3px] border-secondary px-2 py-2 text-center text-secondary font-bold">
             {toBangla(totalGhorerMal)}
@@ -91,6 +94,7 @@ const SalesmanTable = ({
       </tbody>
     </table>
   </div>
-);
+  );
+};
 
 export default SalesmanTable;

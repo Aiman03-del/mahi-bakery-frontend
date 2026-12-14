@@ -15,7 +15,7 @@ const useDailyCalculation = () => {
   const [displayDate, setDisplayDate] = useState(() => {
     const tzOffset = today.getTimezoneOffset() * 60000;
     const localDate = new Date(today.getTime() - tzOffset);
-    return localDate.toLocaleDateString("bn-BD", {
+    return localDate.toLocaleDateString("en-GB", {
       year: "numeric",
       month: "long",
       day: "numeric",
@@ -173,7 +173,7 @@ const useDailyCalculation = () => {
       const [year, month, day] = selectedDate.split("-");
       const localDate = new Date(Number(year), Number(month) - 1, Number(day));
       setDisplayDate(
-        localDate.toLocaleDateString("bn-BD", {
+        localDate.toLocaleDateString("en-GB", {
           year: "numeric",
           month: "long",
           day: "numeric",

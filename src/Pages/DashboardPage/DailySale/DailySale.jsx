@@ -10,6 +10,7 @@ import { apiFetch } from "../../../config/api";
 import { useAutoRefresh } from "../../../hooks/useAutoRefresh";
 import EmptyWorkspace from "../../../Components/EmptyWorkspace";
 import LoadingScreen from "../../../Components/LoadingScreen";
+import { useLang } from "../../../provider/LanguageContext";
 
 const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
 
@@ -100,6 +101,7 @@ const SalesmanSaleCard = ({
   getSalesmanTotals,
   getSalesmanSummary,
 }) => {
+  const { t } = useLang();
   const { catTotals, grand } = useMemo(
     () => getSalesmanTotals(salesman._id),
     [getSalesmanTotals, salesman._id]
@@ -116,9 +118,9 @@ const SalesmanSaleCard = ({
         <table className="min-w-full w-full border mb-2 text-xs sm:text-sm">
           <thead>
             <tr className="bg-accent/10 text-secondary">
-              <th className="p-2 border whitespace-nowrap">ক্যাটেগরি</th>
-              <th className="p-2 border whitespace-nowrap">পরিমাণ</th>
-              <th className="p-2 border whitespace-nowrap">মোট</th>
+              <th className="p-2 border whitespace-nowrap">{t("ক্যাটেগরি", "Category")}</th>
+              <th className="p-2 border whitespace-nowrap">{t("পরিমাণ", "Quantity")}</th>
+              <th className="p-2 border whitespace-nowrap">{t("মোট", "Total")}</th>
             </tr>
           </thead>
           <tbody className="text-secondary">
@@ -150,7 +152,7 @@ const SalesmanSaleCard = ({
             ))}
             <tr className="font-bold bg-accent/10">
               <td className="p-2 border text-right" colSpan={2}>
-                মোট মালমূল্য
+                {t("মোট মালমূল্য", "Total goods value")}
               </td>
               <td className="p-2 border text-right">
                 {grand ? toBangla(grand.toFixed(2)) : "—"}
@@ -158,7 +160,7 @@ const SalesmanSaleCard = ({
             </tr>
             <tr>
               <td className="p-2 border text-right" colSpan={2}>
-                পূর্বের বাকি
+                {t("পূর্বের বাকি", "Previous due")}
               </td>
               <td className="p-2 border text-right">
                 <span className="block px-2 py-1 bg-gray-100 rounded text-gray-700 min-w-[60px]">
@@ -168,7 +170,7 @@ const SalesmanSaleCard = ({
             </tr>
             <tr className="font-bold bg-accent/10">
               <td className="p-2 border text-right" colSpan={2}>
-                মোট পাওনা
+                {t("মোট পাওনা", "Total due")}
               </td>
               <td className="p-2 border text-right">
                 {summary.totalDue !== undefined
@@ -178,7 +180,7 @@ const SalesmanSaleCard = ({
             </tr>
             <tr>
               <td className="p-2 border text-right" colSpan={2}>
-                জমা
+                {t("জমা", "Deposit")}
               </td>
               <td className="p-2 border text-right">
                 <input
@@ -197,7 +199,7 @@ const SalesmanSaleCard = ({
             </tr>
             <tr className="font-bold bg-accent/10">
               <td className="p-2 border text-right" colSpan={2}>
-                বর্তমান বাকি
+                {t("বর্তমান বাকি", "Current due")}
               </td>
               <td className="p-2 border text-right">
                 {summary.currDue !== undefined
@@ -213,6 +215,7 @@ const SalesmanSaleCard = ({
 };
 
 const DailySale = () => {
+  const { t } = useLang();
   const [date, setDate] = useState(() => {
     const today = new Date();
     const tzOffset = today.getTimezoneOffset() * 60000;
@@ -445,7 +448,7 @@ const DailySale = () => {
       </h1>
       <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row items-center gap-2 sm:gap-4 justify-between w-full">
         <div className="flex items-center gap-2 sm:gap-4 w-full sm:w-auto">
-          <label className="text-accent font-semibold min-w-fit">তারিখ:</label>
+          <label className="text-accent font-semibold min-w-fit">Date:</label>
           <div className="flex items-center bg-white border border-primary/40 rounded-lg shadow-sm px-2 py-1 gap-1 focus-within:ring-2 focus-within:ring-accent transition">
             <button
               type="button"
@@ -536,25 +539,25 @@ const DailySale = () => {
             </h2>
             <div className="space-y-2 text-secondary">
               <div className="flex justify-between">
-                <span>মোট মালমূল্য:</span>
+                <span>{t("মোট মালমূল্য:", "Total goods value:")}</span>
                 <span className="font-bold">
                   {toBangla(summary.totalGrand.toFixed(2))}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span>মোট পাওনা:</span>
+                <span>{t("মোট পাওনা:", "Total due:")}</span>
                 <span className="font-bold">
                   {toBangla(summary.totalDue.toFixed(2))}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span>মোট জমা:</span>
+                <span>{t("মোট জমা:", "Total deposit:")}</span>
                 <span className="font-bold">
                   {toBangla(summary.totalDeposit.toFixed(2))}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span>মোট বর্তমান বাকি:</span>
+                <span>{t("মোট বর্তমান বাকি:", "Total current due:")}</span>
                 <span className="font-bold">
                   {toBangla(summary.totalCurrDue.toFixed(2))}
                 </span>

@@ -6,12 +6,14 @@ import useDailyCalculation from "./useDailyCalculation";
 import DatePickerWithControls from "./DatePickerWithControls";
 import IngredientRow from "./IngredientRow";
 import SaveButton from "./SaveButton";
+import { useLang } from "../../../provider/LanguageContext";
 import EmptyWorkspace from "../../../Components/EmptyWorkspace";
 import LoadingScreen from "../../../Components/LoadingScreen";
 
 const MemoizedIngredientRow = React.memo(IngredientRow);
 
 const DailyCalculation = () => {
+  const { t } = useLang();
   const {
     selectedDate,
     setSelectedDate,
@@ -316,7 +318,7 @@ const memoHandleChange = useCallback(
       <Toaster position="top-center" />
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-2">
         <h2 className="text-center text-sm md:text-xl font-bold text-secondary">
-          🧮 দৈনিক ইনগ্রেডিয়েন্ট ইউজ (কেজি)
+          {t("🧮 দৈনিক ইনগ্রেডিয়েন্ট ইউজ (কেজি)", "🧮 Daily Ingredient Use (kg)")}
         </h2>
         <div className="flex items-center justify-between">
           <DatePickerWithControls
@@ -361,10 +363,10 @@ const memoHandleChange = useCallback(
                   transition: "background 0.2s",
                 }}
               >
-                খুচরা (৳)
+                {t("খুচরা (৳)", "Retail (৳)")}
               </th>
               <th className="border-[3px] px-2 py-2 text-nowrap text-secondary font-bold sticky top-0 z-30">
-                মোট (kg)
+                {t("মোট (kg)", "Total (kg)")}
               </th>
               <th
                 className="border-[3px] px-1 py-2 text-nowrap text-secondary font-bold min-w-[60px] w-[60px] sticky top-0 z-30"
@@ -373,10 +375,10 @@ const memoHandleChange = useCallback(
                   transition: "background 0.2s",
                 }}
               >
-                দর (৳)
+                {t("দর (৳)", "Rate (৳)")}
               </th>
               <th className="border-[3px] px-2 py-2 text-nowrap text-secondary font-bold sticky top-0 z-30">
-                মোট দাম (৳)
+                {t("মোট দাম (৳)", "Total price (৳)")}
               </th>
             </tr>
             {/* নতুন: পিস ইনপুটের জন্য একটি নতুন row */}
@@ -388,7 +390,7 @@ const memoHandleChange = useCallback(
                   transition: "background 0.2s",
                 }}
               >
-                <span>পিস</span>
+                <span>{t("পিস", "Pieces")}</span>
               </td>
               {visibleItems.map((item, visibleColIdx) => {
                 const colIdx = visibleIndexes[visibleColIdx];
@@ -445,7 +447,7 @@ const memoHandleChange = useCallback(
         </table>
       </div>
       <div className="flex items-center justify-center flex-wrap gap-2 mt-4">
-        <label className="text-accent font-semibold min-w-fit">আইটেম:</label>
+        <label className="text-accent font-semibold min-w-fit">{t("আইটেম:", "Item:")}</label>
         <div className="min-w-[300px]">
           <Select
             isMulti
@@ -454,7 +456,7 @@ const memoHandleChange = useCallback(
             onChange={(options) =>
               setSelectedItems(options.map((option) => option.value))
             }
-            placeholder="আইটেম সিলেক্ট করুন..."
+            placeholder={t("আইটেম সিলেক্ট করুন...", "Select items...")}
             className="text-sm z-20"
             menuPlacement="top"
             classNames={{
