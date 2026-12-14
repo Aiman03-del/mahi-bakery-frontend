@@ -3,10 +3,23 @@ import { motion } from "framer-motion";
 import heroImage from "../../assets/heroImage1.png";
 import Navbar from "../../Components/Navbar";
 
-const stats = [
-  { value: "Fresh", label: "baked every morning" },
-  { value: "33+", label: "items on the shelf" },
-  { value: "Daily", label: "sales, tracked live" },
+const features = [
+  {
+    title: "Daily Sale & Dues",
+    text: "Each salesman's sale, deposit and due, counted every day.",
+  },
+  {
+    title: "Salesman Orders",
+    text: "What each salesman takes out, item by item.",
+  },
+  {
+    title: "Items & Ingredients",
+    text: "Stock of products and raw materials, always up to date.",
+  },
+  {
+    title: "Daily Calculation & Expense",
+    text: "Production, usage and costs for the day.",
+  },
 ];
 
 const Hero = () => {
@@ -14,9 +27,9 @@ const Hero = () => {
     <section className="h-dvh w-full overflow-hidden bg-cream text-cocoa flex flex-col">
       <Navbar />
 
-      <main className="flex-1 min-h-0 grid grid-rows-[auto_1fr] lg:grid-rows-1 lg:grid-cols-[1.05fr_0.95fr] items-center gap-4 lg:gap-10 px-5 sm:px-8 lg:px-12 pb-5 lg:pb-9">
+      <main className="flex-1 min-h-0 grid grid-rows-[auto_1fr] lg:grid-rows-1 lg:grid-cols-[1.05fr_0.95fr] items-center gap-3 lg:gap-10 px-5 sm:px-8 lg:px-12 pb-4 lg:pb-9">
         <motion.div
-          className="flex flex-col items-start gap-3.5 sm:gap-5 lg:gap-6 pt-1 lg:pt-0"
+          className="flex flex-col items-start gap-3 sm:gap-4 lg:gap-5 pt-1 lg:pt-0"
           initial={{ y: 24, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.7, ease: "easeOut" }}
@@ -24,16 +37,36 @@ const Hero = () => {
           <p className="text-[11px] sm:text-[13px] font-extrabold tracking-[0.18em] uppercase text-caramel">
             Fresh from the oven
           </p>
-          <h1 className="font-display font-semibold tracking-tight leading-[1.02] text-[38px] sm:text-6xl lg:text-[76px]">
+          <h1 className="font-display font-semibold tracking-tight leading-[1.02] text-[34px] sm:text-6xl lg:text-[68px]">
             Good bread,
             <br />
             <em className="italic text-caramel">honest</em> mornings.
           </h1>
-          <p className="text-cocoa-soft text-sm sm:text-lg leading-relaxed max-w-[520px]">
-            An ideal home of quality food — buns, cakes and pastries baked
-            fresh every day, with every sale counted as it happens.
+          <p className="text-cocoa-soft text-sm sm:text-lg leading-relaxed max-w-[540px]">
+            This is Mahi Bakery&apos;s management system — the daily work of
+            the bakery, kept in one place instead of paper notebooks.
           </p>
-          <div className="flex flex-nowrap items-center gap-2.5 sm:gap-3">
+
+          <div className="grid grid-cols-2 gap-x-5 gap-y-3 sm:gap-x-8 sm:gap-y-4 w-full max-w-[560px] border-t border-cream-line pt-3.5 sm:pt-5">
+            {features.map((f) => (
+              <div key={f.title} className="flex gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-caramel"
+                />
+                <div>
+                  <h2 className="font-bold text-[13px] sm:text-[15px] leading-snug">
+                    {f.title}
+                  </h2>
+                  <p className="text-cocoa-soft text-xs sm:text-[13px] leading-snug mt-0.5">
+                    {f.text}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex flex-nowrap items-center gap-2.5 sm:gap-3 pt-0.5">
             <Link
               to="/dashboard"
               className="bg-bakery text-[#fff7ea] font-bold text-sm sm:text-[15px] px-5 sm:px-7 py-2.5 sm:py-3.5 whitespace-nowrap rounded-full hover:bg-bakery-dark transition"
@@ -46,18 +79,6 @@ const Hero = () => {
             >
               See what&apos;s fresh
             </Link>
-          </div>
-          <div className="flex gap-7 sm:gap-10 pt-1">
-            {stats.map((s) => (
-              <div key={s.label}>
-                <b className="block font-display font-semibold text-[22px] sm:text-[28px] leading-none">
-                  {s.value}
-                </b>
-                <span className="block mt-1.5 text-xs sm:text-[13px] font-semibold text-cocoa-soft">
-                  {s.label}
-                </span>
-              </div>
-            ))}
           </div>
         </motion.div>
 
