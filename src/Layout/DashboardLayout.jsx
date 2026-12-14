@@ -1,9 +1,32 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Sidebar from "../Components/Sidebar";
-import { Outlet } from "react-router-dom";
+import { Link, Outlet } from "react-router-dom";
+import useAuth from "../hooks/useAuth";
+import { isAllowedEmail } from "../config/allowlist";
+import { apiFetch } from "../config/api";
 
 const   DashboardLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { user } = useAuth();
+  const [showWelcome, setShowWelcome] = useState(false);
+
+  // New private workspaces start empty: point their owner at the first
+  // step instead of a blank dashboard. Mahi Bakery admins never see it.
+  useEffect(() => {
+    if (!user?.email || isAllowedEmail(user.email)) return;
+    let cancelled = false;
+    apiFetch("/api/items")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((items) => {
+        if (!cancelled && Array.isArray(items) && items.length === 0) {
+          setShowWelcome(true);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.email]);
 
   return (
     <div className="bg-primary min-h-screen flex flex-row">
@@ -69,6 +92,23 @@ const   DashboardLayout = () => {
 
       {/* Main Content */}
       <main className="flex-1 p-2 sm:p-4 md:p-6 overflow-auto md:ml-80">
+        {showWelcome && (
+          <div className="mb-4 rounded-2xl border border-[#e7cda1] bg-[#fff7ea] px-5 py-4 text-[#3a2413]">
+            <p className="font-bold">Welcome to your own workspace</p>
+            <p className="mt-1 text-sm leading-relaxed">
+              This space is private to you — write your entries in English
+              or Bangla, as you like. Start by adding your items and
+              ingredients, then your salesmen, and your daily accounts
+              will build up here.
+            </p>
+            <Link
+              to="/dashboard/add-food-item"
+              className="mt-3 inline-block rounded-full bg-[#8a4b16] px-5 py-2 text-sm font-bold text-[#fff7ea]"
+            >
+              Add your first item
+            </Link>
+          </div>
+        )}
         <Outlet />
       </main>
     </div>

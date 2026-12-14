@@ -44,7 +44,9 @@ const Hero = () => {
           </h1>
           <p className="text-cocoa-soft text-sm sm:text-lg leading-relaxed max-w-[540px]">
             This is Mahi Bakery&apos;s management system — the daily work of
-            the bakery, kept in one place instead of paper notebooks.
+            the bakery, kept in one place instead of paper notebooks. Its
+            records are private; sign up to open your own workspace and run
+            your business accounts separately, in English or Bangla.
           </p>
 
           <div className="grid grid-cols-2 gap-x-5 gap-y-3 sm:gap-x-8 sm:gap-y-4 w-full max-w-[560px] border-t border-cream-line pt-3.5 sm:pt-5">
